@@ -177,7 +177,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='1.0';
+const APP_VERSION='1.1';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -301,6 +301,15 @@ function chiffres(q){
   if(q.ext&&q.stats)return {games:q.stats.games||0,wins:q.stats.wins||0};
   return {games:0,wins:0};
 }
+async function checkPersist(ask){
+  try{
+    if(!navigator.storage||!navigator.storage.persisted){UI.persisted=null;return;}
+    let p=await navigator.storage.persisted();
+    if(!p&&ask&&navigator.storage.persist)p=await navigator.storage.persist();
+    UI.persisted=p;
+  }catch(e){UI.persisted=null;}
+}
+let askedPersist=false;
 const pct=(a,b)=>b?Math.round(a/b*100)+' %':'–';
 
 /* ---------- Vues ---------- */
@@ -541,6 +550,10 @@ function settingsView(){
     <div><span class="opt-label">Votre code</span><p style="font:900 1.6rem/1.2 var(--f-display);letter-spacing:.08em">${esc(UI.monCode||'…')}</p><p class="muted small">Donnez ce code à un ami pour qu’il vous ajoute.</p></div>
     ${(UI.liens||[]).length?(UI.liens||[]).map(l=>`<div class="row2"><span class="grow small">${esc(l.label)}</span><button class="btn sm" data-act="delier" data-id="${esc(l.uid)}">Retirer</button></div>`).join(''):'<p class="muted small">Aucun ami pour l’instant.</p>'}
   </section>`:''}
+  <section class="card stack"><h2 class="sec">Stockage</h2>
+    <p class="small">${UI.persisted===true?'<b class="win">Protégé</b> : le navigateur ne videra pas les données de l’appli.':UI.persisted===false?'<b style="color:var(--ochre)">Non protégé</b> : le navigateur peut effacer les données s’il manque de place (surtout sur iPhone si l’appli n’est pas ouverte pendant des semaines).':'Le navigateur ne permet pas de vérifier la protection des données.'}</p>
+    ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoutez l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
+  </section>
   <p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION} · Tiroir des Habitudes</p>`;
 }
 function render(){
@@ -572,11 +585,11 @@ function filtrer(el){
 
 /* ---------- Saisie ---------- */
 let fond=null;
-function ouvrirFond(html,label,key){
+function ouvrirFond(html,label,key,siFond){
   const f=document.createElement('div');f.className='overlay';f.dataset.k=key||'';
   f.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(label)}">${html}</div>`;
   document.body.appendChild(f);requestAnimationFrame(()=>f.classList.add('open'));
-  f.addEventListener('click',ev=>{if(ev.target===f)fermerFond(f);});
+  f.addEventListener('click',ev=>{if(ev.target===f){if(siFond)siFond();fermerFond(f);}});
   return f;
 }
 function fermerFond(f){if(!f)return;f.classList.remove('open');setTimeout(()=>f.remove(),200);}
@@ -760,7 +773,7 @@ function showWelcome(){
     <label class="f">Adresse e-mail<input type="email" id="w-mail" autocomplete="email" placeholder="vous@exemple.fr"></label>
     <button class="btn green block" data-w="go">Recevoir mon lien</button>
     <p class="muted small" id="w-note"></p>
-    <button class="btn block" data-w="later">Plus tard</button>`,'Connexion','welcome');
+    <button class="btn block" data-w="later">Plus tard</button>`,'Connexion','welcome',()=>reporter('scores-welcome-reporte'));
   f.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-w]');if(!b)return;
     if(b.dataset.w==='later'){reporter('scores-welcome-reporte');fermerFond(f);return;}
@@ -780,7 +793,7 @@ function afficherInstall(){
   const f=ouvrirFond(`<h2>Installer l’appli</h2>
     <p class="muted small">${iphone?'Touchez le bouton Partager de Safari, puis « Sur l’écran d’accueil ». L’appli s’ouvrira ensuite comme une application.':'Ajoutez l’appli sur l’écran d’accueil pour l’ouvrir en un geste, même hors connexion.'}</p>
     ${iphone?'':'<button class="btn green block" data-i="oui">Installer</button>'}
-    <button class="btn block" data-i="non">Plus tard</button>`,'Installer l’application','install');
+    <button class="btn block" data-i="non">Plus tard</button>`,'Installer l’application','install',()=>reporter('scores-install-reporte'));
   f.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-i]');if(!b)return;
     if(b.dataset.i==='oui'&&installPrompt){const p=installPrompt;installPrompt=null;fermerFond(f);try{p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')reporter('scores-install-reporte');}catch(e){}}
@@ -869,11 +882,13 @@ async function accSignOut(){
 
 /* ---------- Événements ---------- */
 $app.addEventListener('click',e=>{
+  if(!askedPersist){askedPersist=true;checkPersist(true);}
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;
   if(UI.armed&&!['abandon','delp','delm','stop'].includes(a))UI.armed=null;
   switch(a){
-    case 'tab':UI.tab=el.dataset.k;UI.addOpen=false;render();break;
+    case 'tab':UI.tab=el.dataset.k;UI.addOpen=false;if(UI.tab==='reglages')checkPersist(false).then(render);render();break;
+    case 'persist':checkPersist(true).then(()=>{toast(UI.persisted?'Données protégées':'Le navigateur a refusé, ajoutez l’appli à l’écran d’accueil');render();});break;
     case 'filtre':UI.filtre=el.dataset.k;render();break;
     case 'game':{
       const k=el.dataset.k,G=GAMES[k];
@@ -945,21 +960,32 @@ $app.addEventListener('keydown',e=>{
 
 load();
 render();
+checkPersist(false);
 initAccount();
 window.addEventListener('online',scheduleSync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sbUser)syncNow(false);});
 setInterval(()=>{if(sbUser&&!document.hidden&&UI.screen!=='game')syncNow(false);},5*60*1000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-  window.addEventListener('load',()=>{
+  // Mise à jour comme dans l'appli Séances : la nouvelle version se télécharge en arrière-plan,
+  // une bannière propose « Mettre à jour », puis la page se recharge sur la nouvelle version.
+  window.addEventListener('load',async()=>{
     try{
-      const had=!!navigator.serviceWorker.controller;
-      navigator.serviceWorker.register('sw.js').then(reg=>{try{reg.update();}catch(e){}}).catch(()=>{});
-      navigator.serviceWorker.addEventListener('controllerchange',()=>{
-        if(!had||document.getElementById('upd'))return;
+      const reg=await navigator.serviceWorker.register('sw.js');
+      if(!reg)return;
+      const proposer=()=>{
+        if(document.getElementById('upd'))return;
         const b=document.createElement('div');b.id='upd';b.className='update';b.setAttribute('role','status');
-        b.innerHTML='<span>Nouvelle version installée</span><button type="button">Recharger</button>';
-        b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b);
-      });
+        b.innerHTML='<span>Nouvelle version disponible</span><button type="button">Mettre à jour</button>';
+        b.querySelector('button').onclick=()=>{if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');else location.reload();};
+        document.body.appendChild(b);
+      };
+      if(reg.waiting&&navigator.serviceWorker.controller)proposer();
+      reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)proposer();});});
+      let recharge=false;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!recharge){recharge=true;location.reload();}});
+      reg.update().catch(()=>{});
+      // Appli restée ouverte : on vérifie aussi les mises à jour au retour dans l'appli
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
     }catch(e){}
   });
 }
