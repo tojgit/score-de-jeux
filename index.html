@@ -162,6 +162,22 @@ table.t tfoot td{font:600 1.15rem/1.2 var(--f-display);border-bottom:0}
 @keyframes fleche-ios{from{transform:translateY(0)}to{transform:translateY(10px)}}
 .fleche-ios.haut{animation-name:fleche-ios-h}
 @keyframes fleche-ios-h{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.fete{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(10,15,30,.8);overflow:hidden;animation:fete-in .25s ease both;cursor:pointer}
+.fete.fin{animation:fete-out .3s ease both}
+.fete-boite{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#fffdf8;padding:20px;max-width:92vw}
+.fete-rayons{position:absolute;width:360px;height:360px;left:50%;top:90px;margin:-180px 0 0 -180px;animation:fete-tourne 9s linear infinite;pointer-events:none}
+.fete-coupe{position:relative;width:150px;height:150px;animation:fete-coupe .8s cubic-bezier(.3,1.6,.5,1) both}
+.fete-titre{position:relative;font:900 2.6rem/1 var(--f-display);letter-spacing:.02em;animation:fete-monte .5s .3s both;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.fete-noms{position:relative;font:800 1.5rem/1.2 var(--f-display);color:#ffc233;animation:fete-monte .5s .45s both;word-break:break-word}
+.fete-boite small{position:relative;opacity:.8;font-size:.85rem;animation:fete-monte .5s .7s both}
+.fete i{position:absolute;top:-24px;width:10px;height:15px;border-radius:3px;animation:fete-tombe linear forwards}
+@keyframes fete-in{from{opacity:0}}
+@keyframes fete-out{to{opacity:0}}
+@keyframes fete-coupe{0%{transform:scale(0) rotate(-35deg)}100%{transform:none}}
+@keyframes fete-monte{from{opacity:0;transform:translateY(18px) scale(.9)}}
+@keyframes fete-tourne{to{transform:rotate(360deg)}}
+@keyframes fete-tombe{to{transform:translateY(115vh) rotate(760deg)}}
+@media (prefers-reduced-motion:reduce){.fete,.fete *{animation:none!important}.fete i,.fete-rayons{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
 </style>
 </head>
@@ -216,7 +232,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.6';
+const APP_VERSION='2.7';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -523,7 +539,7 @@ function gameView(){
     body=`${boardTiles(g,S)}<section class="card stack"><h2 class="sec">Grille</h2>${yamsTable(g,S,true)}<p class="muted small">Touchez une case pour noter les points. Une case barrée vaut 0.</p></section>`;
   }
   const peutAnnuler=(g.rounds||g.throws||[]).length||g.histo&&g.histo.length;
-  if(S.over&&UI.fete!==g.id){UI.fete=g.id;setTimeout(confettis,150);}
+  if(S.over&&UI.fete!==g.id){UI.fete=g.id;const noms=S.winners.map(w=>sideName(g,w));setTimeout(()=>celebrer(noms,noms.length>1&&!(g.teams&&g.teams.length&&S.winners.length===1)),250);}
   if(S.over)actions=`<section class="card stack" style="background:var(--surface2)"><h2 class="sec">Partie terminée</h2>
     <p><span class="win">${S.winners.length>1?'Égalité : ':'Victoire : '}${esc(S.winners.map(s=>sideName(g,s)).join(', '))}</span></p>
     <div class="row2"><button class="btn green grow" data-act="finish">Enregistrer</button><button class="btn" data-act="rematch">Revanche</button></div></section>`;
@@ -667,6 +683,20 @@ function settingsView(){
   </section>
   ${estInstallee()?'':`<section class="card stack"><h2 class="sec">Installer l’appli</h2><p class="muted small">Ajoutez l’appli à l’écran d’accueil : elle s’ouvre comme une application et marche hors connexion.</p><button class="btn green block" data-act="installer">Installer l’appli</button></section>`}
   ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION}</p>`;
+}
+// Animation du gagnant : coupe qui surgit, rayons qui tournent, nom du gagnant et confettis. Un appui la ferme.
+function celebrer(noms,egalite){
+  const vieille=document.querySelector('.fete');if(vieille)vieille.remove();
+  const f=document.createElement('div');f.className='fete';f.setAttribute('role','status');
+  const rayons=Array.from({length:12},(_,i)=>`<path d="M180 180 L${(180+200*Math.cos((i*30-4)*Math.PI/180)).toFixed(1)} ${(180+200*Math.sin((i*30-4)*Math.PI/180)).toFixed(1)} L${(180+200*Math.cos((i*30+4)*Math.PI/180)).toFixed(1)} ${(180+200*Math.sin((i*30+4)*Math.PI/180)).toFixed(1)} Z" fill="#ffc233" opacity=".28"/>`).join('');
+  const coupe='<svg class="fete-coupe" viewBox="0 0 120 120" aria-hidden="true"><path d="M36 26H20v8a16 16 0 0 0 18 16" fill="none" stroke="#1d3557" stroke-width="5" stroke-linecap="round"/><path d="M84 26h16v8a16 16 0 0 1-18 16" fill="none" stroke="#1d3557" stroke-width="5" stroke-linecap="round"/><path d="M34 18h52v26a26 26 0 0 1-52 0z" fill="#ffc233" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 28l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fffdf8"/><rect x="53" y="70" width="14" height="14" fill="#ffc233" stroke="#1d3557" stroke-width="5"/><rect x="38" y="84" width="44" height="14" rx="4" fill="#e63946" stroke="#1d3557" stroke-width="5"/></svg>';
+  f.innerHTML=`<svg class="fete-rayons" viewBox="0 0 360 360" aria-hidden="true">${rayons}</svg><div class="fete-boite">${coupe}<div class="fete-titre">${egalite?'Égalité !':'Victoire !'}</div><div class="fete-noms">${noms.map(n=>String(n).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))).join(' & ')}</div><small>Touchez pour continuer</small></div>`;
+  const cols=['#e63946','#ffc233','#219ebc','#2a9d8f','#8e5bd0','#fffdf8'];
+  for(let i=0;i<70;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.8)+'s';f.appendChild(c);}
+  let fini=false;const fermer=()=>{if(fini)return;fini=true;f.classList.add('fin');setTimeout(()=>f.remove(),300);};
+  f.addEventListener('click',fermer);setTimeout(fermer,5000);
+  document.body.appendChild(f);
+  try{navigator.vibrate&&navigator.vibrate([90,60,90,60,180]);}catch(e){}
 }
 // Petite pluie de confettis pour le gagnant
 function confettis(){
