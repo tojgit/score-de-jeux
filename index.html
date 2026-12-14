@@ -216,7 +216,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.5';
+const APP_VERSION='2.6';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -677,8 +677,12 @@ function confettis(){
     c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';c.style.transform='rotate('+Math.random()*360+'deg)';box.appendChild(c);}
   document.body.appendChild(box);setTimeout(()=>box.remove(),3600);
 }
+// Vue affichée : on garde la position de défilement tant qu'on reste sur la même vue
+const vueCle=()=>[UI.screen||'',UI.tab,UI.playerId||'',UI.matchId||'',UI.setup?UI.setup.game:''].join('|');
+let derniereVue=null;
 function render(){
   const ae=document.activeElement,keep=ae&&ae.id&&ae.tagName==='INPUT'?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
+  const ancien=$app.querySelector('.main'),defil=ancien?ancien.scrollTop:0,cle=vueCle(),memeVue=cle===derniereVue;derniereVue=cle;
   let h='';
   if(UI.screen==='game'&&DB.current)h=gameView();
   else if(UI.screen==='setup'&&UI.setup)h=setupView();
@@ -690,6 +694,7 @@ function render(){
     h=`<div class="top">${LOGO}<h1 class="brand">${titre}</h1></div><div class="main">${corps}</div>${tabs()}`;
   }
   $app.innerHTML=h;
+  const nouveau=$app.querySelector('.main');if(nouveau&&memeVue)nouveau.scrollTop=defil;
   if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}filtrer(el);}}
   else{const gs=document.getElementById('g-search');if(gs&&UI.recherche)filtrer(gs);}
 }
