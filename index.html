@@ -182,16 +182,36 @@ const GAMES={
   president:{name:'Président',type:'Cartes',min:4,max:7,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Des points selon le rang à chaque manche.',aide:'Par exemple : 3 points au président, 2 au vice-président, 1 au neutre, 0 aux autres.'},
   papayoo:{name:'Papayoo',type:'Cartes',min:3,max:8,mode:'manches',cible:null,bas:true,equipes:'non',desc:'Points en fin de manche, le plus bas gagne.'},
   dutch:{name:'Dutch',type:'Cartes',min:2,max:6,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Points restants en main, le plus bas gagne.'},
+  dameDePique:{name:'Dame de pique',type:'Cartes',min:3,max:6,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Évitez cœurs et dame de pique, fin à 100.',aide:'Chaque cœur ramassé vaut 1 point, la dame de pique 13. Celui qui ramasse tout donne 26 points à chacun des autres.'},
+  wizard:{name:'Wizard',type:'Cartes',min:3,max:6,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Annoncez vos plis, marquez si le pari est juste.',aide:'Pari juste : 20 points + 10 par pli. Pari faux : −10 par pli d’écart.'},
+  barbu:{name:'Barbu',type:'Cartes',min:4,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Sept contrats par donneur, souvent en négatif.',aide:'Entrez les points de chaque joueur par contrat, en négatif pour les pénalités.'},
+  milleBornes:{name:'Mille Bornes',type:'Cartes',min:2,max:6,mode:'manches',cible:5000,bas:false,equipes:'option',desc:'Kilomètres et primes, partie en 5000.'},
+  flip7:{name:'Flip 7',type:'Cartes',min:3,max:12,mode:'manches',cible:200,bas:false,equipes:'non',desc:'Poussez votre chance, partie en 200.'},
+  golf:{name:'Golf',type:'Cartes',min:2,max:6,mode:'manches',cible:null,bas:true,equipes:'non',desc:'Neuf manches, le plus bas gagne.'},
+  rummikub:{name:'Rummikub',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Le gagnant marque les tuiles des autres.',aide:'Le gagnant de la manche marque la somme des tuiles restantes des autres ; chacun des autres la note en négatif.'},
+  qwirkle:{name:'Qwirkle',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Points à chaque tour, total par joueur.',aide:'Une manche = un tour de table. Un Qwirkle rapporte 12 points.'},
+  triominos:{name:'Triominos',type:'Plateau',min:2,max:4,mode:'manches',cible:400,bas:false,equipes:'non',desc:'Points des tuiles et bonus, partie en 400.'},
+  dominos:{name:'Dominos',type:'Plateau',min:2,max:4,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Points restants en main, le plus bas gagne.'},
+  catan:{name:'Catan',type:'Plateau',min:3,max:4,mode:'manches',cible:10,bas:false,equipes:'non',desc:'Points de victoire, le premier à 10 gagne.',aide:'Notez les points gagnés ou perdus au fil de la partie (colonies, villes, route la plus longue…).'},
+  splendor:{name:'Splendor',type:'Plateau',min:2,max:4,mode:'manches',cible:15,bas:false,equipes:'non',desc:'Points de prestige, fin à 15.'},
+  aventuriers:{name:'Les Aventuriers du Rail',type:'Plateau',min:2,max:5,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Trajets, objectifs et plus long chemin.',aide:'Une manche pour les trajets posés, une pour les objectifs (en négatif s’ils sont ratés), une pour le plus long chemin.'},
+  kingdomino:{name:'Kingdomino',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Le score de chaque royaume en fin de partie.',aide:'Entrez une seule manche avec le score de chaque royaume, ou une manche par type de terrain.'},
+  timesup:{name:'Time’s Up',type:'Ambiance',min:4,max:12,mode:'manches',cible:null,bas:false,equipes:'oui',desc:'Trois manches, cartes devinées par équipe.'},
+  pictionary:{name:'Pictionary',type:'Ambiance',min:2,max:12,mode:'manches',cible:null,bas:false,equipes:'option',desc:'Dessins devinés, points par équipe.'},
+  dobble:{name:'Dobble',type:'Ambiance',min:2,max:8,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Cartes gagnées à chaque mini-jeu.'},
+  quiz:{name:'Quiz et blind test',type:'Ambiance',min:2,max:12,mode:'manches',cible:null,bas:false,equipes:'option',desc:'Bonnes réponses par joueur ou par équipe.'},
+  palet:{name:'Palet',type:'Extérieur',min:2,max:8,mode:'manches',cible:12,bas:false,equipes:'option',desc:'Points par mène, partie en 12.'},
+  cornhole:{name:'Cornhole',type:'Extérieur',min:2,max:4,mode:'manches',cible:21,bas:false,equipes:'option',desc:'Sacs dans le trou ou sur la planche, partie en 21.',aide:'3 points dans le trou, 1 sur la planche. À chaque manche, seul celui qui a le plus marque la différence.'},
   scrabble:{name:'Scrabble',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Points de chaque coup, total par joueur.',aide:'Une manche = un tour de table. À la fin, retirez les lettres restantes avec une manche négative.'}
 };
-const TYPE_COUL={'Générique':'#1d3557','Cartes':'#e63946','Dés':'#ffb703','Extérieur':'#2a9d8f','Plateau':'#219ebc'};
+const TYPE_COUL={'Générique':'#1d3557','Cartes':'#e63946','Dés':'#ffb703','Extérieur':'#2a9d8f','Plateau':'#219ebc','Ambiance':'#8e5bd0'};
 const YAMS=[['1','As',null],['2','Deux',null],['3','Trois',null],['4','Quatre',null],['5','Cinq',null],['6','Six',null],
   ['brelan','Brelan',null],['carre','Carré',null],['full','Full',25],['ps','Petite suite',30],['gs','Grande suite',40],['yams','Yams',50],['chance','Chance',null]];
 const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.3';
+const APP_VERSION='2.4';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -723,7 +743,7 @@ function undo(){
   else if(g.mode==='yams'&&g.histo&&g.histo.length){const h=g.histo.pop();if(h.av===undefined)delete g.grids[h.s][h.k];else g.grids[h.s][h.k]=h.av;}
   g.ended=false;save();render();
 }
-const PAS_CIBLE=[null,10,13,21,50,66,100,200,300,500,1000,1500,2000,3000];
+const PAS_CIBLE=[null,10,12,13,15,21,50,66,100,200,300,400,500,1000,1500,2000,3000,5000];
 
 /* ---------- Fusion des données reçues ---------- */
 function validMatch(m){return m&&m.id&&m.game&&GAMES[m.game]&&Array.isArray(m.players)&&Array.isArray(m.winners);}
