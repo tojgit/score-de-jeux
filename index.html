@@ -181,7 +181,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.0';
+const APP_VERSION='2.1';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -490,11 +490,20 @@ function playerView(){
     return head+`<div class="main"><section class="card stack"><h2 class="sec">Ami</h2>${p.stats?`<p>${plural(p.stats.games||0,'partie')} · ${plural(p.stats.wins||0,'victoire')}</p>`:'<p class="muted">Aucune statistique partagée.</p>'}<p class="muted small">${p.partage?'Aucune partie avec ce profil pour l’instant.':'Cet ami ne partage pas son historique.'}</p></section></div>`;
   }
   const jeux=Object.entries(s.parJeu).sort((a,b)=>b[1].games-a[1].games);
-  const recentes=DB.matches.filter(m=>m.players.some(q=>idsOf(p.id).has(q.id))).slice(0,6);
+  const ids=idsOf(p.id);
+  const siennes=DB.matches.filter(m=>m.players.some(q=>ids.has(q.id)));
+  if(UI.joueurJeu&&!siennes.some(m=>m.game===UI.joueurJeu))UI.joueurJeu='';
+  const filtrees=siennes.filter(m=>!UI.joueurJeu||m.game===UI.joueurJeu);
+  const recentes=filtrees.slice(0,UI.joueurMax||10);
+  const gagne=m=>m.winners.some(w=>ids.has(w));
+  const nbV=filtrees.filter(gagne).length;
   return head+`<div class="main">
     <section class="card stack"><div class="row2">${avatar(p,'lg')}<div class="grow"><b>${plural(s.games,'partie')}</b><div class="muted small">${plural(s.wins,'victoire')} · ${pct(s.wins,s.games)} de victoires</div></div></div></section>
     ${jeux.length?`<section class="card stack"><h2 class="sec">Par jeu</h2><table class="t"><thead><tr><th>Jeu</th><th>Parties</th><th>Victoires</th></tr></thead><tbody>${jeux.map(([k,v])=>`<tr><td>${esc(GAMES[k]?GAMES[k].name:k)}</td><td>${v.games}</td><td>${v.wins}</td></tr>`).join('')}</tbody></table></section>`:''}
-    ${recentes.length?`<section class="card stack"><h2 class="sec">Dernières parties</h2>${recentes.map(m=>`<button class="mrow" data-act="match" data-id="${m.id}"><span class="t">${esc(GAMES[m.game]?GAMES[m.game].name:m.game)} <span class="muted">· ${dateFmt(m.date)}</span></span><span class="${m.winners.some(w=>idsOf(p.id).has(w))?'win':'muted'} small">${m.winners.some(w=>idsOf(p.id).has(w))?'Victoire':'Défaite'}</span></button>`).join('')}</section>`:''}
+    ${siennes.length?`<section class="card stack"><h2 class="sec">Parties</h2>${chipsJeux(siennes,UI.joueurJeu,'jjeu')}
+      ${UI.joueurJeu?`<p class="small"><b>${esc(GAMES[UI.joueurJeu]?GAMES[UI.joueurJeu].name:UI.joueurJeu)}</b> : ${plural(filtrees.length,'partie')} · ${plural(nbV,'victoire')} · ${pct(nbV,filtrees.length)}</p>`:''}
+      ${recentes.map(m=>`<button class="mrow" data-act="match" data-id="${m.id}"><span class="t">${esc(GAMES[m.game]?GAMES[m.game].name:m.game)} <span class="muted">· ${dateFmt(m.date)}</span></span><span class="${gagne(m)?'win':'muted'} small">${gagne(m)?'Victoire':'Défaite'}</span></button>`).join('')}
+      ${filtrees.length>recentes.length?`<button class="btn sm" data-act="jplus">Voir plus (${filtrees.length-recentes.length} restantes)</button>`:''}</section>`:''}
     ${p.ext?'':`<section class="card stack"><h2 class="sec">Modifier</h2>
       <label class="f">Nom<input type="text" id="pn-edit" maxlength="20" value="${esc(p.name)}" autocomplete="off"></label>
       <div class="swatches" role="group" aria-label="Couleur">${COLORS.map(c=>`<button class="sw-c" style="--pc:${c}" data-act="ecolor" data-c="${c}" aria-label="Couleur" aria-pressed="${p.color===c}"></button>`).join('')}</div>
@@ -514,12 +523,21 @@ function matchLine(m){
 }
 const sidesOfM=m=>m.teams&&m.teams.length?m.teams:m.players.map((_,i)=>[i]);
 const sideNameM=(m,s)=>sidesOfM(m)[s].map(i=>(m.players[i]||{}).name||'?').join(' & ');
+// Filtre par jeu : « Tous » puis les jeux présents dans la liste, du plus joué au moins joué
+function chipsJeux(liste,courant,act){
+  const n={};liste.forEach(m=>{n[m.game]=(n[m.game]||0)+1;});
+  const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]||((GAMES[a]||{}).name||a).localeCompare((GAMES[b]||{}).name||b,'fr'));
+  if(ks.length<2)return '';
+  return `<div class="chips" role="group" aria-label="Filtrer par jeu"><button class="chip" data-act="${act}" data-k="" aria-pressed="${!courant}">Tous · ${liste.length}</button>${ks.map(k=>`<button class="chip" data-act="${act}" data-k="${esc(k)}" aria-pressed="${courant===k}">${esc(GAMES[k]?GAMES[k].name:k)} · ${n[k]}</button>`).join('')}</div>`;
+}
 function historyView(){
   let h='<h2 class="sec">Historique</h2>';
   if(!DB.matches.length)h+='<div class="card empty">Les parties terminées apparaissent ici.</div>';
   else h+=`<input type="search" id="h-search" placeholder="Rechercher un jeu ou un joueur" aria-label="Rechercher dans l’historique" autocomplete="off">`;
+  if(UI.histJeu&&!DB.matches.some(m=>m.game===UI.histJeu))UI.histJeu='';
+  h+=chipsJeux(DB.matches,UI.histJeu,'hjeu');
   h+='<div class="stack" id="hlist">';
-  for(const m of DB.matches){
+  for(const m of DB.matches.filter(m=>!UI.histJeu||m.game===UI.histJeu)){
     const w=m.winners.map(id=>(m.players.find(p=>p.id===id)||{name:'?'}).name);
     const G=GAMES[m.game];
     const cle=sansAccent((G?G.name:m.game)+' '+m.players.map(p=>p.name).join(' '));
@@ -911,6 +929,9 @@ $app.addEventListener('click',e=>{
     case 'tab':UI.tab=el.dataset.k;UI.addOpen=false;if(UI.tab==='reglages')checkPersist(false).then(render);render();break;
     case 'persist':checkPersist(true).then(()=>{toast(UI.persisted?'Données protégées':'Le navigateur a refusé, ajoutez l’appli à l’écran d’accueil');render();});break;
     case 'filtre':UI.filtre=el.dataset.k;render();break;
+    case 'hjeu':UI.histJeu=el.dataset.k;render();break;
+    case 'jjeu':UI.joueurJeu=el.dataset.k;UI.joueurMax=10;render();break;
+    case 'jplus':UI.joueurMax=(UI.joueurMax||10)+20;render();break;
     case 'game':{
       const k=el.dataset.k,G=GAMES[k];
       const sel=DB.lastSel.filter(id=>player(id)).slice(0,G.max);
@@ -944,7 +965,7 @@ $app.addEventListener('click',e=>{
     case 'addp':UI.addOpen=!UI.addOpen;render();if(UI.addOpen){const i=document.getElementById('pn-new');if(i)i.focus();}break;
     case 'pcolor':{const v=document.getElementById('pn-new').value;UI.pcolor=el.dataset.c;render();document.getElementById('pn-new').value=v;break;}
     case 'savep':{const p=addPlayer(document.getElementById('pn-new').value,UI.pcolor);if(p){UI.addOpen=false;UI.pcolor=COLORS[DB.players.length%COLORS.length];render();}break;}
-    case 'player':UI.playerId=el.dataset.id;UI.screen='player';render();break;
+    case 'player':UI.playerId=el.dataset.id;UI.joueurJeu='';UI.joueurMax=10;UI.screen='player';render();break;
     case 'back-players':UI.screen=null;UI.tab='joueurs';render();break;
     case 'ecolor':{const p=player(UI.playerId);const v=document.getElementById('pn-edit').value;p.color=el.dataset.c;p.upd=Date.now();changed();render();document.getElementById('pn-edit').value=v;break;}
     case 'editp':{const p=player(UI.playerId),n=validName(document.getElementById('pn-edit').value);
