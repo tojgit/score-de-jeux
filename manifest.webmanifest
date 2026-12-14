@@ -1,0 +1,17 @@
+{
+  "name": "Score de jeux",
+  "short_name": "Scores",
+  "description": "Compteur de points pour les jeux de cartes, de dés, de plateau et d'extérieur : Tarot, Belote, Skyjo, Yams, Mölkky et bien d'autres. Joueurs, historique et amis.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f1e7",
+  "theme_color": "#f6f1e7",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
