@@ -248,7 +248,7 @@ const avatar=(p,cls='')=>`<span class="avatar ${cls}" style="--pc:${esc(p.color)
 const plural=(n,w)=>n+' '+w+(Math.abs(n)>1?'s':'');
 const nf=n=>Number(n).toLocaleString('fr-FR');
 const dateFmt=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' · '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-const sansAccent=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const sansAccent=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'`!]/g,'').replace(/-/g,' ').toLowerCase();
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function validName(v){return String(v||'').trim().replace(/\s+/g,' ').slice(0,20);}
 function addPlayer(name,color){
