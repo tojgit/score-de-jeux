@@ -181,7 +181,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.1';
+const APP_VERSION='2.2';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -584,6 +584,7 @@ function settingsView(){
     <p class="small">${UI.persisted===true?'<b class="win">Protégé</b> : le navigateur ne videra pas les données de l’appli.':UI.persisted===false?'<b style="color:var(--ochre)">Non protégé</b> : le navigateur peut effacer les données s’il manque de place (surtout sur iPhone si l’appli n’est pas ouverte pendant des semaines).':'Le navigateur ne permet pas de vérifier la protection des données.'}</p>
     ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoutez l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
   </section>
+  ${estInstallee()?'':`<section class="card stack"><h2 class="sec">Installer l’appli</h2><p class="muted small">Ajoutez l’appli à l’écran d’accueil : elle s’ouvre comme une application et marche hors connexion.</p><button class="btn green block" data-act="installer">Installer l’appli</button></section>`}
   ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION}</p>`;
 }
 // Petite pluie de confettis pour le gagnant
@@ -825,18 +826,22 @@ function showWelcome(){
     catch(e){note.textContent='Impossible d’envoyer le lien : '+(e.message||'réseau');}
   });
 }
-function afficherInstall(){
-  if(estInstallee()||reporte('scores-install-reporte')||document.querySelector('.overlay'))return;
+// force : demandé depuis Réglages, on ignore le délai et on explique quoi faire même sans invite du navigateur
+function afficherInstall(force){
+  if(estInstallee())return;
+  if(!force&&(reporte('scores-install-reporte')||document.querySelector('.overlay')))return;
   const iphone=!installPrompt&&estIphone();
-  if(!installPrompt&&!iphone)return;
-  const f=ouvrirFond(`<h2>Installer l’appli</h2>
-    <p class="muted small">${iphone?'Touchez le bouton Partager de Safari, puis « Sur l’écran d’accueil ». L’appli s’ouvrira ensuite comme une application.':'Ajoutez l’appli sur l’écran d’accueil pour l’ouvrir en un geste, même hors connexion.'}</p>
-    ${iphone?'':'<button class="btn green block" data-i="oui">Installer</button>'}
-    <button class="btn block" data-i="non">Plus tard</button>`,'Installer l’application','install',()=>reporter('scores-install-reporte'));
+  if(!installPrompt&&!iphone&&!force)return;
+  const texte=installPrompt?'Ajoutez l’appli sur l’écran d’accueil pour l’ouvrir en un geste, même hors connexion.'
+    :iphone?'Touchez le bouton Partager de Safari, puis « Sur l’écran d’accueil ». L’appli s’ouvrira ensuite comme une application.'
+    :'Dans le menu ⋮ du navigateur, choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Après une désinstallation, le navigateur peut mettre un moment avant de proposer à nouveau l’installation automatiquement.';
+  const f=ouvrirFond(`<h2>Installer l’appli</h2><p class="muted small" style="margin:0">${texte}</p>
+    ${installPrompt?'<button class="btn green block" data-i="oui">Installer</button>':''}
+    <button class="btn block" data-i="non">${force?'Fermer':'Plus tard'}</button>`,'Installer l’application','install',()=>{if(!force)reporter('scores-install-reporte');});
   f.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-i]');if(!b)return;
-    if(b.dataset.i==='oui'&&installPrompt){const p=installPrompt;installPrompt=null;fermerFond(f);try{p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')reporter('scores-install-reporte');}catch(e){}}
-    else{reporter('scores-install-reporte');fermerFond(f);}
+    if(b.dataset.i==='oui'&&installPrompt){const p=installPrompt;installPrompt=null;fermerFond(f);try{p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted'&&!force)reporter('scores-install-reporte');}catch(e){}}
+    else{if(!force)reporter('scores-install-reporte');fermerFond(f);}
   });
 }
 function proposerInstall(){if(document.querySelector('.overlay')){setTimeout(proposerInstall,3000);return;}afficherInstall();}
@@ -983,6 +988,7 @@ $app.addEventListener('click',e=>{
       if(arm('delm')){DB.deleted[UI.matchId]=Date.now();DB.matches=DB.matches.filter(m=>m.id!==UI.matchId);changed();UI.screen=null;UI.tab='historique';render();}
       break;}
     case 'sync':syncNow(true);break;
+    case 'installer':afficherInstall(true);break;
     case 'setmoi':{const id=el.dataset.id;DB.players.forEach(q=>{if(q.ext)return;const was=!!q.moi;q.moi=q.id===id;if(was!==q.moi)q.upd=Date.now();});changed();render();break;}
     case 'acc-login':accSendLink();break;
     case 'acc-out':accSignOut();break;
