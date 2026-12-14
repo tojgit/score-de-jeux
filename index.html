@@ -143,6 +143,7 @@ table.t tfoot td{font:900 1.05rem/1.2 var(--f-display);border-bottom:0}
   background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;border-radius:16px;font-weight:700;width:max-content;max-width:92vw}
 .update button{background:var(--gold);color:#1f2a44;padding:8px 12px;border-radius:12px;font-weight:700}
 .empty{padding:22px 16px;text-align:center;color:var(--muted)}
+.tiroir{display:flex;align-items:center;gap:12px;margin:18px auto 6px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;color:var(--fg);text-decoration:none;max-width:340px}.tiroir b{display:block;font-size:.9rem}.tiroir small{display:block;color:var(--muted);font-size:.8rem}.tiroir-logo{display:flex;flex:none}.tiroir-logo i{width:18px;height:18px;border-radius:0 100% 0 0;display:block}.tiroir-logo i+i{margin-left:-4px}@media (prefers-color-scheme: dark){.tiroir-logo i:first-child{box-shadow:0 0 0 1px rgba(255,255,255,.25)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -177,7 +178,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -196,6 +197,7 @@ const ICON={
   gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'
 };
+const TIROIR='<a class="tiroir" href="https://tojgit.github.io/tiroir-des-habitudes/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>';
 const LOGO='<span class="logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span>';
 const UI={tab:'jouer',screen:null,setup:null,matchId:null,playerId:null,addOpen:false,pcolor:COLORS[0],armed:null,recherche:'',filtre:'Tous',liens:[],partage:false,monCode:null};
 const $app=document.getElementById('app');
@@ -339,7 +341,7 @@ function homeView(){
   if(recents.length&&!UI.recherche&&UI.filtre==='Tous')h+=`<h2 class="sec">Joués récemment</h2><div class="games">${recents.map(gameCard).join('')}</div>`;
   const ks=Object.keys(GAMES).filter(k=>UI.filtre==='Tous'||GAMES[k].type===UI.filtre);
   h+=`<h2 class="sec">Tous les jeux</h2><div class="games" id="glist">${ks.map(gameCard).join('')}</div>
-  <p class="card empty" id="g-vide" hidden>Aucun jeu ne correspond. Utilisez le <b>Score libre</b> pour tout autre jeu.</p>`;
+  <p class="card empty" id="g-vide" hidden>Aucun jeu ne correspond. Utilisez le <b>Score libre</b> pour tout autre jeu.</p>${TIROIR}`;
   return h;
 }
 function setupView(){
@@ -554,7 +556,7 @@ function settingsView(){
     <p class="small">${UI.persisted===true?'<b class="win">Protégé</b> : le navigateur ne videra pas les données de l’appli.':UI.persisted===false?'<b style="color:var(--ochre)">Non protégé</b> : le navigateur peut effacer les données s’il manque de place (surtout sur iPhone si l’appli n’est pas ouverte pendant des semaines).':'Le navigateur ne permet pas de vérifier la protection des données.'}</p>
     ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoutez l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
   </section>
-  <p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION} · Tiroir des Habitudes</p>`;
+  ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION}</p>`;
 }
 function render(){
   const ae=document.activeElement,keep=ae&&ae.id&&ae.tagName==='INPUT'?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
