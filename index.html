@@ -232,7 +232,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.7';
+const APP_VERSION='2.8';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -413,10 +413,11 @@ const REGLES={
   palet:["Lancez vos palets au plus près du maître, le petit palet posé sur la planche.","À la fin de la mène, l’équipe la mieux placée marque un point par palet plus proche que le meilleur adverse.","Un palet tombé de la planche ne compte pas.","Partie en 12 points."],
   cornhole:["Lancez vos sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."]
 };
+const ARTICLE_JEU={tarot:'https://tojgit.github.io/tiroir-des-habitudes/carnet/regles-tarot/'};
 function reglesHtml(k){const r=REGLES[k]||[];return `<ul class="regles">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
 function ouvrirRegles(k){
   const G=GAMES[k];if(!G)return;
-  const f=ouvrirFond(`<h2>${esc(G.name)}</h2>${reglesHtml(k)}<p class="muted small">Règles résumées. Les variantes sont nombreuses : l’objectif et le comptage restent à votre main.</p><button class="btn block" data-r="fermer">Fermer</button>`,'Règles de '+G.name,'regles');
+  const f=ouvrirFond(`<h2>${esc(G.name)}</h2>${reglesHtml(k)}<p class="muted small">Règles résumées. Les variantes sont nombreuses : l’objectif et le comptage restent à votre main.</p>${ARTICLE_JEU[k]?`<a class="btn block" href="${ARTICLE_JEU[k]}" target="_blank" rel="noopener">Règles détaillées dans le Carnet</a>`:''}<button class="btn block" data-r="fermer">Fermer</button>`,'Règles de '+G.name,'regles');
   f.addEventListener('click',ev=>{if(ev.target.closest('[data-r]'))fermerFond(f);});
 }
 function gameCard(k){
@@ -682,6 +683,7 @@ function settingsView(){
     ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoutez l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
   </section>
   ${estInstallee()?'':`<section class="card stack"><h2 class="sec">Installer l’appli</h2><p class="muted small">Ajoutez l’appli à l’écran d’accueil : elle s’ouvre comme une application et marche hors connexion.</p><button class="btn green block" data-act="installer">Installer l’appli</button></section>`}
+  <a class="card prow" href="https://tojgit.github.io/tiroir-des-habitudes/carnet/?appli=scores" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><b>Le Carnet</b><span class="pmeta" style="display:block">Règles détaillées et idées de jeux</span></span><span aria-hidden="true">›</span></a>
   ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION}</p>`;
 }
 // Animation du gagnant : coupe qui surgit, rayons qui tournent, nom du gagnant et confettis. Un appui la ferme.
