@@ -35,7 +35,8 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 #app{height:100%;display:flex;flex-direction:column;gap:10px;min-height:0;max-width:600px;margin-inline:auto}
-.main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:2px 2px 8px}
+.main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:8px 8px 10px;margin:-6px -8px 0}
+input:focus-visible,select:focus-visible{outline:none;border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
 .top{display:flex;align-items:center;gap:10px}
 .brand{font:600 1.65rem/1.05 var(--f-display);letter-spacing:.01em}
 .logo{width:38px;height:38px;flex:none}
@@ -68,8 +69,12 @@ input[type=text],input[type=email],input[type=search],input[type=number],select{
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .game-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px;border-radius:20px;background:var(--surface);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);text-align:left;min-height:104px;transition:transform .1s,box-shadow .1s}
 .game-card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.game-card::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--gc)}
-.game-card .coin{position:absolute;right:10px;top:18px;width:22px;height:22px;border-radius:50%;background:var(--gc);border:2px solid var(--line)}
+.gc-wrap .game-card::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--gc)}
+.gc-wrap{position:relative;display:flex}.gc-wrap .game-card{flex:1;width:100%}
+.gc-wrap .coin{position:absolute;right:8px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--gc);border:2px solid var(--line);color:#fffdf8;font:600 1rem/1 var(--f-display);display:grid;place-items:center}
+.regles{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.45}
+.regles li::marker{color:var(--red)}
+details.card summary{list-style:none}details.card summary::-webkit-details-marker{display:none}details.card summary::after{content:' ▾'}details.card[open] summary::after{content:' ▴'}
 .game-card b{font:600 1.15rem/1.15 var(--f-display);padding-right:28px;margin-top:6px}
 .game-card span{color:var(--muted);font-size:.82rem}
 .game-card .ty{color:var(--fg);font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
@@ -211,7 +216,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.4';
+const APP_VERSION='2.5';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -354,9 +359,53 @@ function tabs(){
   const T=[['jouer','Jouer',ICON.play],['joueurs','Joueurs',ICON.users],['historique','Historique',ICON.hist],['reglages','Réglages',ICON.gear]];
   return `<nav class="tabs" aria-label="Navigation">${T.map(([k,l,i])=>`<button class="tab" data-act="tab" data-k="${k}" ${UI.tab===k?'aria-current="page"':''}>${i}<span>${l}</span></button>`).join('')}</nav>`;
 }
+// Règles résumées de chaque jeu (les variantes sont nombreuses : l'objectif et le comptage restent réglables)
+const REGLES={
+  libre:["Ajoutez les joueurs ou les équipes.","À chaque manche, entrez les points de chacun (le bouton ± permet les points négatifs).","Fixez un objectif ou arrêtez quand vous voulez : le meilleur total gagne."],
+  tarot:["Le preneur doit réaliser assez de points selon ses bouts : 56 sans bout, 51 avec un, 41 avec deux, 36 avec trois.","Contrats : petite, garde, garde sans, garde contre (points multipliés par 1, 2, 4 ou 6).","Score de la donne : 25 + l’écart de points, multiplié par le contrat, plus les primes (petit au bout, poignée, chelem).","Le preneur gagne ou perd ce score contre chaque défenseur : la somme de la donne fait 0. À 5 joueurs, il partage avec l’appelé."],
+  belote:["Deux équipes de deux, 32 cartes, l’atout est choisi à la donne.","Une donne vaut 162 points (152 de cartes et 10 de der), plus 20 pour la belote-rebelote.","L’équipe qui a pris doit faire plus de la moitié des points, sinon elle est « dedans » : l’autre équipe marque les 162.","Partie en 1000 points (ou 501, à régler dans l’objectif)."],
+  coinche:["Deux équipes de deux. On annonce un contrat (80, 90… 160 ou capot) et une couleur d’atout.","L’équipe qui annonce doit atteindre son contrat. « Coinche » double les points, « surcoinche » les quadruple.","Contrat réussi : l’équipe marque ses points et son contrat. Contrat chuté : l’autre équipe marque 160 et le contrat.","Partie en 2000 points, ou ce que vous fixez dans l’objectif."],
+  skyjo:["Chaque joueur a 12 cartes face cachée, de −2 à 12.","À son tour, on pioche puis on échange ou on retourne une carte. Trois cartes identiques dans une colonne sont défaussées.","Quand un joueur a tout retourné, les autres jouent un dernier tour. S’il n’a pas le plus petit score de la manche, ses points sont doublés.","Fin dès qu’un joueur atteint 100 : le plus petit total gagne."],
+  yams:["Cinq dés, jusqu’à trois lancers par tour en gardant les dés voulus.","À chaque tour, on remplit une case de la grille, ou on la barre à 0.","En haut : la somme des dés de la valeur. Bonus de 35 si le haut atteint 63.","Brelan, carré, chance : somme des dés. Full 25, petite suite 30, grande suite 40, Yams 50."],
+  uno:["Posez une carte de même couleur ou de même valeur. Les cartes spéciales font piocher, passer ou changer le sens.","Dites « Uno » quand il vous reste une carte.","Le premier à vider sa main marque les cartes des autres : chiffres à leur valeur, +2, inversion et passe 20, jokers 50.","Le premier à 500 points gagne."],
+  rami:["Formez des combinaisons : suites de même couleur, ou brelans et carrés de même valeur.","Pour poser la première fois, il faut souvent au moins 51 points.","Quand un joueur a fini, les autres comptent leurs cartes restantes en pénalités.","Fin quand quelqu’un atteint l’objectif : le plus petit total gagne."],
+  sixqp:["Chacun choisit une carte en secret, puis on les place dans l’ordre croissant sur 4 rangées.","La 6e carte d’une rangée fait ramasser les 5 premières.","Chaque carte ramassée vaut ses têtes de bœuf.","Fin dès qu’un joueur atteint 66 : le moins de têtes gagne."],
+  molkky:["Renversez les quilles avec le bâton. Une seule quille tombée : son numéro. Plusieurs : le nombre de quilles.","Il faut atteindre 50 points pile. Au-delà, on redescend à 25.","Trois lancers ratés de suite : éliminé.","L’appli applique ces règles toute seule : entrez simplement chaque lancer."],
+  petanque:["Chaque équipe lance ses boules au plus près du cochonnet.","À la fin de la mène, seule l’équipe la mieux placée marque : un point par boule plus proche que la meilleure boule adverse.","La première équipe à 13 points gagne."],
+  president:["Le premier à se débarrasser de ses cartes devient président, le dernier « trou du cul ».","On pose une ou plusieurs cartes de même valeur, plus fortes que celles du joueur précédent.","À la donne suivante, les perdants donnent leurs meilleures cartes aux gagnants.","Comptez par exemple 3 points au président, 2 au vice-président, 1 au neutre, 0 aux autres."],
+  papayoo:["Les cartes de la couleur Payoo (1 à 20) valent leur valeur. Le Papayoo, désigné par le dé, vaut 40.","On joue des plis : celui qui ramasse prend les points des cartes du pli.","Chaque manche, notez les points ramassés.","Le plus petit total à la fin gagne."],
+  dutch:["Chacun a 4 cartes face cachée et n’en regarde que deux au départ.","À son tour, on pioche et on échange une carte. Certaines cartes ont des pouvoirs.","Quand on pense avoir le moins de points, on annonce « Dutch » : les autres jouent un dernier tour.","Si l’annonceur n’a pas le plus petit total, il prend une pénalité. Fin à 100, le plus bas gagne."],
+  scrabble:["Formez des mots sur la grille avec vos 7 lettres.","Un mot rapporte la valeur de ses lettres, avec les cases lettre ou mot compte double ou triple.","Poser ses 7 lettres d’un coup rapporte 50 points de bonus.","À la fin, chacun retire la valeur de ses lettres restantes."],
+  dameDePique:["On joue des plis en suivant la couleur demandée.","Chaque cœur ramassé vaut 1 point, la dame de pique 13.","Ramasser tous les cœurs et la dame donne 26 points à chacun des autres.","Fin à 100 points : le plus petit total gagne."],
+  wizard:["À chaque manche, on distribue une carte de plus.","Chacun annonce combien de plis il va faire.","Pari juste : 20 points + 10 par pli. Pari faux : −10 par pli d’écart.","Le meilleur total à la fin de la dernière manche gagne."],
+  barbu:["Quand il donne, chaque joueur choisit à son tour l’un des sept contrats, dans l’ordre qu’il veut.","Contrats en pénalité : pas de plis, pas de cœurs, pas de dames, pas de roi de cœur (le barbu), pas le dernier pli.","Contrats positifs : la réussite et la salade (tout à la fois), selon les variantes.","Notez les points de chaque contrat : le meilleur total final gagne."],
+  milleBornes:["Atteignez 1000 kilomètres en posant des cartes Bornes.","Les attaques (feu rouge, panne, accident…) bloquent les adversaires. Les parades et les bottes protègent.","En fin de manche : les kilomètres parcourus et les primes (bottes, coups fourrés, voyage achevé…).","Partie en 5000 points."],
+  flip7:["Retournez des cartes une à une, ou arrêtez-vous pour garder vos points.","Deux cartes de même valeur : vous perdez les points de la manche.","Sept valeurs différentes (Flip 7) : 15 points de bonus et fin de la manche.","Le premier à 200 points gagne."],
+  golf:["Chacun a 4 ou 6 cartes face cachée et cherche le plus petit total.","À son tour, on pioche et on échange une carte. Deux cartes identiques dans une colonne s’annulent.","On joue neuf manches, les neuf « trous ».","Le plus petit total gagne."],
+  rummikub:["Posez des suites de même couleur ou des groupes de même nombre.","Première pose : au moins 30 points. Ensuite, on peut réorganiser les tuiles de la table.","Le premier qui vide son chevalet gagne la manche.","Il marque la somme des tuiles restantes des autres, qui la notent en négatif. Un joker restant vaut 30."],
+  qwirkle:["Posez des tuiles en ligne : même couleur ou même forme, sans doublon.","Une ligne rapporte un point par tuile.","Compléter une ligne de 6 (un Qwirkle) donne 6 points de bonus, soit 12 en tout.","Le premier qui vide sa main gagne 6 points de bonus. Le meilleur total gagne."],
+  triominos:["Posez une tuile triangulaire en accordant les chiffres des côtés qui se touchent.","Une tuile rapporte la somme de ses trois chiffres.","Bonus pour un pont, un hexagone ou un double hexagone.","Le premier qui vide sa main marque un bonus et les points des tuiles des autres. Partie en 400."],
+  dominos:["Posez un domino qui a le même nombre que l’un des bouts de la chaîne.","Si vous ne pouvez pas jouer, vous piochez ou vous passez.","Quand un joueur a tout posé, les autres comptent les points de leurs dominos.","Fin à 100 : le plus petit total gagne."],
+  catan:["Récoltez des ressources selon le dé et construisez routes, colonies et villes.","Colonie 1 point, ville 2 points.","Route la plus longue et armée la plus puissante : 2 points chacune. Certaines cartes développement valent 1 point.","Le premier à 10 points gagne."],
+  splendor:["Prenez des jetons de pierres précieuses pour acheter des cartes de développement.","Les cartes donnent des bonus permanents et parfois des points de prestige.","Les nobles rejoignent le joueur qui a assez de bonus, et apportent 3 points.","Quand un joueur atteint 15 points, on finit le tour : le meilleur total gagne."],
+  aventuriers:["Prenez des cartes Wagon pour poser vos trains sur les routes.","Une route rapporte des points selon sa longueur : 1, 2, 4, 7, 10 ou 15.","À la fin, chaque objectif réussi rapporte ses points, chaque objectif raté les fait perdre.","Le plus long chemin continu rapporte 10 points de bonus."],
+  kingdomino:["Construisez un royaume de 5 × 5 cases autour de votre château.","Chaque domaine (zone d’un même terrain) rapporte sa taille multipliée par son nombre de couronnes.","On compte à la fin : entrez le score de chaque royaume.","Le meilleur total gagne."],
+  timesup:["Des équipes de deux et des cartes avec des noms à faire deviner.","Manche 1 : on peut tout dire, sauf le mot. Manche 2 : un seul mot. Manche 3 : on mime seulement.","Chaque carte devinée rapporte un point à l’équipe.","Les mêmes cartes servent aux trois manches : le meilleur total gagne."],
+  pictionary:["Un joueur dessine un mot et son équipe doit le deviner avant la fin du sablier.","Pas de lettres ni de chiffres dans le dessin.","Chaque mot deviné rapporte un point à l’équipe.","Le meilleur total gagne."],
+  dobble:["Deux cartes ont toujours un seul symbole en commun.","Le premier qui le trouve et le nomme gagne la carte, selon le mini-jeu.","Notez les cartes gagnées à chaque mini-jeu.","Le meilleur total gagne."],
+  quiz:["Posez les questions ou passez les extraits musicaux.","Bonne réponse : un point, ou un par élément trouvé (titre, artiste) en blind test.","Jouez seul ou en équipes.","Le meilleur total gagne."],
+  palet:["Lancez vos palets au plus près du maître, le petit palet posé sur la planche.","À la fin de la mène, l’équipe la mieux placée marque un point par palet plus proche que le meilleur adverse.","Un palet tombé de la planche ne compte pas.","Partie en 12 points."],
+  cornhole:["Lancez vos sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."]
+};
+function reglesHtml(k){const r=REGLES[k]||[];return `<ul class="regles">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
+function ouvrirRegles(k){
+  const G=GAMES[k];if(!G)return;
+  const f=ouvrirFond(`<h2>${esc(G.name)}</h2>${reglesHtml(k)}<p class="muted small">Règles résumées. Les variantes sont nombreuses : l’objectif et le comptage restent à votre main.</p><button class="btn block" data-r="fermer">Fermer</button>`,'Règles de '+G.name,'regles');
+  f.addEventListener('click',ev=>{if(ev.target.closest('[data-r]'))fermerFond(f);});
+}
 function gameCard(k){
   const G=GAMES[k],c=TYPE_COUL[G.type]||'#5b7083';
-  return `<button class="game-card" data-act="game" data-k="${k}" data-nom="${esc(sansAccent(G.name+' '+G.type))}" style="--gc:${c}"><span class="coin" aria-hidden="true"></span><span class="ty">${esc(G.type)}</span><b>${esc(G.name)}</b><span>${esc(G.desc)}</span></button>`;
+  return `<div class="gc-wrap" data-nom="${esc(sansAccent(G.name+' '+G.type))}" style="--gc:${c}"><button class="game-card" data-act="game" data-k="${k}"><span class="ty">${esc(G.type)}</span><b>${esc(G.name)}</b><span>${esc(G.desc)}</span></button><button class="coin" data-act="regles" data-k="${k}" aria-label="Règles : ${esc(G.name)}">?</button></div>`;
 }
 function homeView(){
   let h='';
@@ -394,6 +443,7 @@ function setupView(){
   }
   if(G.equipes==='option')opts+=`<button class="tog" data-act="equipes" aria-pressed="${!!o.equipes}"><span><span class="opt-label">En équipes de deux</span><span class="opt-sub">Un score par équipe</span></span><span class="sw"></span></button>`;
   if(G.aide)opts+=`<p class="note">${esc(G.aide)}</p>`;
+  const regles=REGLES[st.game]?`<details class="card stack"><summary class="sec" style="cursor:pointer;font:600 1.1rem/1.1 var(--f-display)">Règles du jeu</summary>${reglesHtml(st.game)}</details>`:'';
   let extra='';
   const nOk=st.sel.length>=G.min&&st.sel.length<=G.max;
   const eqOk=!equipes||(st.sel.length>=4&&st.sel.length%2===0);
@@ -407,7 +457,8 @@ function setupView(){
   else if(!eqOk)msg='Sélectionnez un nombre <b>pair</b> de joueurs (4 ou plus) pour jouer en équipes.';
   return `<div class="top"><button class="icon" data-act="home" aria-label="Retour">${ICON.back}</button><h1 class="brand ell">${esc(G.name)}</h1></div>
   <div class="main">
-    ${opts?`<section class="card stack"><h2 class="sec">Règles</h2>${opts}</section>`:''}
+    ${regles}
+    ${opts?`<section class="card stack"><h2 class="sec">Réglages de la partie</h2>${opts}</section>`:''}
     <section class="card stack"><h2 class="sec">Joueurs (dans l’ordre de jeu)</h2>
       <input type="search" id="s-search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off">
       <div class="stack" id="slist">${list||'<p class="muted">Aucun joueur pour le moment. Ajoutez le premier ci-dessous.</p>'}</div>
@@ -477,7 +528,7 @@ function gameView(){
     <p><span class="win">${S.winners.length>1?'Égalité : ':'Victoire : '}${esc(S.winners.map(s=>sideName(g,s)).join(', '))}</span></p>
     <div class="row2"><button class="btn green grow" data-act="finish">Enregistrer</button><button class="btn" data-act="rematch">Revanche</button></div></section>`;
   return `<div class="top"><button class="icon" data-act="pause" aria-label="Retour">${ICON.back}</button><h1 class="brand ell grow">${esc(G.name)}</h1>
-    ${peutAnnuler?'<button class="btn sm" data-act="undo">Annuler</button>':''}</div>
+    ${REGLES[g.game]?`<button class="icon" data-act="regles" data-k="${g.game}" aria-label="Règles du jeu" style="font:600 1.2rem/1 var(--f-display)">?</button>`:''}${peutAnnuler?'<button class="btn sm" data-act="undo">Annuler</button>':''}</div>
   <div class="main">${body}${actions}
     ${S.over?'':`<button class="btn block ${UI.armed==='stop'?'armed':''}" data-act="stop">${UI.armed==='stop'?'Confirmer : terminer maintenant ?':'Terminer la partie maintenant'}</button>`}
   </div>`;
@@ -644,7 +695,7 @@ function render(){
 }
 function filtrer(el){
   const q=sansAccent(el.value.trim());
-  const cible={'g-search':'#glist .game-card','p-search':'#plist .prow','s-search':'#slist .pick','h-search':'#hlist .mrow'}[el.id];
+  const cible={'g-search':'#glist .gc-wrap','p-search':'#plist .prow','s-search':'#slist .pick','h-search':'#hlist .mrow'}[el.id];
   if(!cible)return;
   let vus=0;
   document.querySelectorAll(cible).forEach(b=>{
@@ -985,6 +1036,7 @@ $app.addEventListener('click',e=>{
     case 'tab':UI.tab=el.dataset.k;UI.addOpen=false;if(UI.tab==='reglages')checkPersist(false).then(render);render();break;
     case 'persist':checkPersist(true).then(()=>{toast(UI.persisted?'Données protégées':'Le navigateur a refusé, ajoutez l’appli à l’écran d’accueil');render();});break;
     case 'filtre':UI.filtre=el.dataset.k;render();break;
+    case 'regles':ouvrirRegles(el.dataset.k);break;
     case 'hjeu':UI.histJeu=el.dataset.k;render();break;
     case 'jjeu':UI.joueurJeu=el.dataset.k;UI.joueurMax=10;render();break;
     case 'jplus':UI.joueurMax=(UI.joueurMax||10)+20;render();break;
