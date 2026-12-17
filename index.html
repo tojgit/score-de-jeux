@@ -137,6 +137,23 @@ table.t tfoot td{font:600 1.15rem/1.2 var(--f-display);border-bottom:0}
 .entry .nm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-weight:800}
 .entry input{width:110px;text-align:right;font:600 1.3rem/1 var(--f-display)}
 .entry .sg{width:42px;height:42px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font:600 1.1rem/1 var(--f-display);flex:none}
+.logo{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.logo.mx-appui{transition:transform .6s ease-in;transform:rotate(-12deg) scale(1.12)}
+.mx-jeu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;perspective:700px}
+.mx-c{aspect-ratio:3/4;border-radius:14px;position:relative;transform-style:preserve-3d;transition:transform .35s;animation:mxDonne .4s backwards}
+.mx-c.r,.mx-c.ok{transform:rotateY(180deg)}
+.mx-c>span{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;border:2px solid var(--ink);box-shadow:0 3px 0 var(--line)}
+.mx-dos{background:repeating-linear-gradient(45deg,var(--red) 0 8px,#c92f3b 8px 16px)}
+.mx-dos::after{content:"+1";color:var(--white);font:600 1.4rem var(--f-display)}
+.mx-face{background:#fffaf0;transform:rotateY(180deg);font:600 2.6rem/1 var(--f-display);color:var(--ink)}
+.mx-face svg{width:48%;height:auto}
+.mx-c.ok .mx-face{border-color:var(--green);box-shadow:0 0 0 3px var(--green)}
+@keyframes mxDonne{from{transform:translateY(-40px) rotate(-8deg);opacity:0}}
+.mx-info{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.mx-plus{font:600 2rem/1 var(--f-display);color:var(--red);display:inline-block}
+.mx-plus.pop{animation:mxPop .3s}
+@keyframes mxPop{50%{transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){.mx-c{transition:none;animation:none}.mx-plus.pop{animation:none}.logo.mx-appui{transition:none}}
 .overlay{position:fixed;inset:0;z-index:20;background:rgba(19,32,58,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s;
   padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .overlay.open{opacity:1}
@@ -1177,6 +1194,61 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     }catch(e){}
   });
 }
+
+/* ---------- Surprise : « Mémo express », appui long sur le logo ---------- */
+(()=>{
+  const CLE='scores-memo-express';
+  let minuteur=null,logo=null;
+  const annule=()=>{clearTimeout(minuteur);minuteur=null;if(logo)logo.classList.remove('mx-appui');logo=null;};
+  $app.addEventListener('pointerdown',e=>{
+    const l=e.target.closest('.logo');if(!l)return;
+    annule();logo=l;l.classList.add('mx-appui');
+    minuteur=setTimeout(()=>{annule();try{navigator.vibrate&&navigator.vibrate(30);}catch(x){}ouvrir();},650);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>$app.addEventListener(t,annule));
+  $app.addEventListener('contextmenu',e=>{if(e.target.closest('.logo'))e.preventDefault();});
+  const DE='<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#fff" stroke="#1d3557" stroke-width="3"/><g fill="#1d3557"><circle cx="11" cy="11" r="3.6"/><circle cx="29" cy="11" r="3.6"/><circle cx="20" cy="20" r="3.6"/><circle cx="11" cy="29" r="3.6"/><circle cx="29" cy="29" r="3.6"/></g></svg>';
+  const FACES=[['pique','<b style="color:#1d3557">♠</b>'],['coeur','<b style="color:#e63946">♥</b>'],['de',DE]];
+  function ouvrir(){
+    if(document.querySelector('.overlay[data-k="memo-express"]'))return;
+    const f=ouvrirFond(`<h2>Mémo express</h2>
+      <p class="muted small">Retournez les cartes deux par deux pour retrouver les 3 paires. Chaque essai compte +1 : moins il y en a, mieux c'est.</p>
+      <div class="mx-info"><span>Essais <span class="mx-plus">0</span></span><span class="muted mx-rec"></span></div>
+      <div class="mx-jeu"></div>
+      <div style="display:flex;gap:10px"><button class="btn grow mx-fin">Fermer</button><button class="btn primary grow mx-rejouer" hidden>Rejouer</button></div>`,'Mini-jeu Mémo express','memo-express');
+    const $jeu=f.querySelector('.mx-jeu'),$n=f.querySelector('.mx-plus'),$rec=f.querySelector('.mx-rec'),$rej=f.querySelector('.mx-rejouer');
+    let essais,trouvees,ouvertes,bloque;
+    const afficheRecord=()=>{const r=+(localStorage.getItem(CLE)||0);$rec.textContent=r?'Record : '+r+' essais':'Pas encore de record';};
+    function donne(){
+      const paquet=[...FACES,...FACES].map(x=>x.slice());
+      for(let i=paquet.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[paquet[i],paquet[j]]=[paquet[j],paquet[i]];}
+      $jeu.innerHTML=paquet.map(([k,h],i)=>`<button class="mx-c" data-k="${k}" style="animation-delay:${i*70}ms" aria-label="Carte cachée"><span class="mx-dos"></span><span class="mx-face">${h}</span></button>`).join('');
+      essais=0;trouvees=0;ouvertes=[];bloque=false;$n.textContent='0';$rej.hidden=true;afficheRecord();
+    }
+    $jeu.addEventListener('click',e=>{
+      const c=e.target.closest('.mx-c');
+      if(!c||bloque||c.classList.contains('r')||c.classList.contains('ok'))return;
+      c.classList.add('r');c.setAttribute('aria-label','Carte '+c.dataset.k);ouvertes.push(c);
+      if(ouvertes.length<2)return;
+      essais++;$n.textContent=essais;$n.classList.toggle('pop',false);void $n.offsetWidth;$n.classList.add('pop');
+      const [a,b]=ouvertes;ouvertes=[];
+      if(a.dataset.k===b.dataset.k){
+        a.classList.replace('r','ok');b.classList.replace('r','ok');trouvees++;
+        if(trouvees===3){
+          const r=+(localStorage.getItem(CLE)||0);
+          if(!r||essais<r){try{localStorage.setItem(CLE,String(essais));}catch(x){}$rec.textContent='Nouveau record !';if(typeof confettis==='function')confettis();}
+          $rej.hidden=false;
+        }
+      }else{
+        bloque=true;
+        setTimeout(()=>{[a,b].forEach(x=>{x.classList.toggle('r',false);x.setAttribute('aria-label','Carte cachée');});bloque=false;},750);
+      }
+    });
+    $rej.addEventListener('click',donne);
+    f.querySelector('.mx-fin').addEventListener('click',()=>fermerFond(f));
+    donne();
+  }
+})();
 </script>
 </body>
 </html>
