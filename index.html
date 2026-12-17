@@ -137,7 +137,7 @@ table.t tfoot td{font:600 1.15rem/1.2 var(--f-display);border-bottom:0}
 .entry .nm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-weight:800}
 .entry input{width:110px;text-align:right;font:600 1.3rem/1 var(--f-display)}
 .entry .sg{width:42px;height:42px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font:600 1.1rem/1 var(--f-display);flex:none}
-.logo{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.logo{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}
 .logo.mx-appui{transition:transform .6s ease-in;transform:rotate(-12deg) scale(1.12)}
 .mx-jeu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;perspective:700px}
 .mx-c{aspect-ratio:3/4;border-radius:14px;position:relative;transform-style:preserve-3d;transition:transform .35s;animation:mxDonne .4s backwards}
@@ -1198,14 +1198,16 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 /* ---------- Surprise : « Mémo express », appui long sur le logo ---------- */
 (()=>{
   const CLE='scores-memo-express';
-  let minuteur=null,logo=null;
+  let minuteur=null,logo=null,lance=0;
   const annule=()=>{clearTimeout(minuteur);minuteur=null;if(logo)logo.classList.remove('mx-appui');logo=null;};
   $app.addEventListener('pointerdown',e=>{
     const l=e.target.closest('.logo');if(!l)return;
     annule();logo=l;l.classList.add('mx-appui');
-    minuteur=setTimeout(()=>{annule();try{navigator.vibrate&&navigator.vibrate(30);}catch(x){}ouvrir();},650);
+    minuteur=setTimeout(()=>{annule();lance=Date.now();try{navigator.vibrate&&navigator.vibrate(30);}catch(x){}ouvrir();},650);
   });
   ['pointerup','pointercancel','pointerleave'].forEach(t=>$app.addEventListener(t,annule));
+  // Au doigt, le « clic » qui suit le relâchement tomberait sur le fond du mini-jeu et le refermerait aussitôt : on l'ignore
+  document.addEventListener('click',e=>{if(Date.now()-lance<800){lance=0;e.stopPropagation();e.preventDefault();}},true);
   $app.addEventListener('contextmenu',e=>{if(e.target.closest('.logo'))e.preventDefault();});
   const DE='<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#fff" stroke="#1d3557" stroke-width="3"/><g fill="#1d3557"><circle cx="11" cy="11" r="3.6"/><circle cx="29" cy="11" r="3.6"/><circle cx="20" cy="20" r="3.6"/><circle cx="11" cy="29" r="3.6"/><circle cx="29" cy="29" r="3.6"/></g></svg>';
   const FACES=[['pique','<b style="color:#1d3557">♠</b>'],['coeur','<b style="color:#e63946">♥</b>'],['de',DE]];
