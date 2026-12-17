@@ -71,11 +71,11 @@ input[type=text],input[type=email],input[type=search],input[type=number],select{
 .game-card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .gc-wrap .game-card::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--gc)}
 .gc-wrap{position:relative;display:flex}.gc-wrap .game-card{flex:1;width:100%}
-.gc-wrap .coin{position:absolute;right:8px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--gc);border:2px solid var(--line);color:#fffdf8;font:600 1rem/1 var(--f-display);display:grid;place-items:center}
+.icon.livre{background:var(--yellow);color:var(--ink)}
 .regles{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.45}
 .regles li::marker{color:var(--red)}
 details.card summary{list-style:none}details.card summary::-webkit-details-marker{display:none}details.card summary::after{content:' ▾'}details.card[open] summary::after{content:' ▴'}
-.game-card b{font:600 1.15rem/1.15 var(--f-display);padding-right:28px;margin-top:6px}
+.game-card b{font:600 1.15rem/1.15 var(--f-display);margin-top:6px}
 .game-card span{color:var(--muted);font-size:.82rem}
 .game-card .ty{color:var(--fg);font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 0;text-align:left}
@@ -249,7 +249,8 @@ const ICON={
   users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 4.4"/></svg>',
   hist:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>',
   gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
-  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  livre:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5 7.7 4.5 4 4.8v13.4c3.7-.3 6.3.2 8 1.8 1.7-1.6 4.3-2.1 8-1.8V4.8c-3.7-.3-6.3.2-8 1.7z"/><path d="M12 6.5V20"/></svg>'
 };
 const TIROIR='<a class="tiroir" href="https://tojgit.github.io/tiroir-des-habitudes/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>';
 const LOGO='<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#e63946"/><g transform="rotate(-18 60 92)"><rect x="36" y="22" width="48" height="66" rx="7" fill="#fffaf0" stroke="#1d3557" stroke-width="3"/><circle cx="46" cy="33" r="4" fill="#219ebc"/></g><g transform="rotate(14 60 92)"><rect x="36" y="22" width="48" height="66" rx="7" fill="#fffaf0" stroke="#1d3557" stroke-width="3"/><circle cx="74" cy="33" r="4" fill="#2a9d8f"/></g><rect x="36" y="26" width="48" height="66" rx="7" fill="#fffaf0" stroke="#1d3557" stroke-width="3"/><text x="60" y="68" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="24" fill="#1d3557">+1</text></svg>';
@@ -422,7 +423,7 @@ function ouvrirRegles(k){
 }
 function gameCard(k){
   const G=GAMES[k],c=TYPE_COUL[G.type]||'#5b7083';
-  return `<div class="gc-wrap" data-nom="${esc(sansAccent(G.name+' '+G.type))}" style="--gc:${c}"><button class="game-card" data-act="game" data-k="${k}"><span class="ty">${esc(G.type)}</span><b>${esc(G.name)}</b><span>${esc(G.desc)}</span></button><button class="coin" data-act="regles" data-k="${k}" aria-label="Règles : ${esc(G.name)}">?</button></div>`;
+  return `<div class="gc-wrap" data-nom="${esc(sansAccent(G.name+' '+G.type))}" style="--gc:${c}"><button class="game-card" data-act="game" data-k="${k}"><span class="ty">${esc(G.type)}</span><b>${esc(G.name)}</b><span>${esc(G.desc)}</span></button></div>`;
 }
 function homeView(){
   let h='';
@@ -460,7 +461,7 @@ function setupView(){
   }
   if(G.equipes==='option')opts+=`<button class="tog" data-act="equipes" aria-pressed="${!!o.equipes}"><span><span class="opt-label">En équipes de deux</span><span class="opt-sub">Un score par équipe</span></span><span class="sw"></span></button>`;
   if(G.aide)opts+=`<p class="note">${esc(G.aide)}</p>`;
-  const regles=REGLES[st.game]?`<details class="card stack"><summary class="sec" style="cursor:pointer;font:600 1.1rem/1.1 var(--f-display)">Règles du jeu</summary>${reglesHtml(st.game)}</details>`:'';
+  const regles=REGLES[st.game]?`<button class="icon livre" data-act="regles" data-k="${st.game}" aria-label="Règles du jeu" title="Règles du jeu">${ICON.livre}</button>`:'';
   let extra='';
   const nOk=st.sel.length>=G.min&&st.sel.length<=G.max;
   const eqOk=!equipes||(st.sel.length>=4&&st.sel.length%2===0);
@@ -472,9 +473,8 @@ function setupView(){
   let msg='';
   if(!nOk)msg=G.min===G.max?`Ce jeu se joue à <b>${G.min} joueurs</b>.`:`Ce jeu se joue de <b>${G.min} à ${G.max} joueurs</b>.`;
   else if(!eqOk)msg='Sélectionnez un nombre <b>pair</b> de joueurs (4 ou plus) pour jouer en équipes.';
-  return `<div class="top"><button class="icon" data-act="home" aria-label="Retour">${ICON.back}</button><h1 class="brand ell">${esc(G.name)}</h1></div>
+  return `<div class="top"><button class="icon" data-act="home" aria-label="Retour">${ICON.back}</button><h1 class="brand ell grow">${esc(G.name)}</h1>${regles}</div>
   <div class="main">
-    ${regles}
     ${opts?`<section class="card stack"><h2 class="sec">Réglages de la partie</h2>${opts}</section>`:''}
     <section class="card stack"><h2 class="sec">Joueurs (dans l’ordre de jeu)</h2>
       <input type="search" id="s-search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off">
@@ -545,7 +545,7 @@ function gameView(){
     <p><span class="win">${S.winners.length>1?'Égalité : ':'Victoire : '}${esc(S.winners.map(s=>sideName(g,s)).join(', '))}</span></p>
     <div class="row2"><button class="btn green grow" data-act="finish">Enregistrer</button><button class="btn" data-act="rematch">Revanche</button></div></section>`;
   return `<div class="top"><button class="icon" data-act="pause" aria-label="Retour">${ICON.back}</button><h1 class="brand ell grow">${esc(G.name)}</h1>
-    ${REGLES[g.game]?`<button class="icon" data-act="regles" data-k="${g.game}" aria-label="Règles du jeu" style="font:600 1.2rem/1 var(--f-display)">?</button>`:''}${peutAnnuler?'<button class="btn sm" data-act="undo">Annuler</button>':''}</div>
+    ${REGLES[g.game]?`<button class="icon livre" data-act="regles" data-k="${g.game}" aria-label="Règles du jeu" title="Règles du jeu">${ICON.livre}</button>`:''}${peutAnnuler?'<button class="btn sm" data-act="undo">Annuler</button>':''}</div>
   <div class="main">${body}${actions}
     ${S.over?'':`<button class="btn block ${UI.armed==='stop'?'armed':''}" data-act="stop">${UI.armed==='stop'?'Confirmer : terminer maintenant ?':'Terminer la partie maintenant'}</button>`}
   </div>`;
