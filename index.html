@@ -258,7 +258,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.9';
+const APP_VERSION='2.10';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -914,8 +914,14 @@ async function syncNow(manual){
     for(const m of DB.matches.filter(m=>!m.ext))rows.push({user_id:me,kind:'partie',id:String(m.id),data:versCloud(m),deleted:false,updated_at:now});
     for(const id of Object.keys(DB.deleted))for(const kind of ['joueur','partie'])rows.push({user_id:me,kind,id:String(id),data:{},deleted:true,updated_at:now});
     for(let i=0;i<rows.length;i+=200){const {error}=await c.from('scores_donnees').upsert(rows.slice(i,i+200),{onConflict:'user_id,kind,id'});if(error)throw error;}
-    const {data,error:e2}=await c.from('scores_donnees').select('kind,id,data,deleted').eq('user_id',me).limit(5000);
-    if(e2)throw e2;
+    // lecture par pages de 1000 (plafond d'une réponse Supabase) jusqu'à la dernière
+    const data=[];
+    for(let from=0;;from+=1000){
+      const {data:page,error:e2}=await c.from('scores_donnees').select('kind,id,data,deleted').eq('user_id',me).order('kind').order('id').range(from,from+999);
+      if(e2)throw e2;
+      data.push(...(page||[]));
+      if(!page||page.length<1000)break;
+    }
     const del={},own={players:[],matches:[]};
     for(const r of data||[]){if(r.deleted)del[r.id]=Date.now();else if(r.kind==='joueur')own.players.push(r.data);else own.matches.push(r.data);}
     DB.players=DB.players.filter(p=>!p.ext);DB.matches=DB.matches.filter(m=>!m.ext);
