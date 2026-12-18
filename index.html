@@ -258,7 +258,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='2.9';
+const APP_VERSION='2.10';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -278,7 +278,7 @@ const ICON={
   back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   livre:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5 7.7 4.5 4 4.8v13.4c3.7-.3 6.3.2 8 1.8 1.7-1.6 4.3-2.1 8-1.8V4.8c-3.7-.3-6.3.2-8 1.7z"/><path d="M12 6.5V20"/></svg>'
 };
-const TIROIR='<a class="tiroir" href="https://tojgit.github.io/tiroir-des-habitudes/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>';
+const TIROIR='<a class="tiroir" href="https://tiroirdeshabitudes.com/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>';
 const LOGO='<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#e63946"/><g transform="rotate(-18 60 92)"><rect x="36" y="22" width="48" height="66" rx="7" fill="#fffaf0" stroke="#1d3557" stroke-width="3"/><circle cx="46" cy="33" r="4" fill="#219ebc"/></g><g transform="rotate(14 60 92)"><rect x="36" y="22" width="48" height="66" rx="7" fill="#fffaf0" stroke="#1d3557" stroke-width="3"/><circle cx="74" cy="33" r="4" fill="#2a9d8f"/></g><rect x="36" y="26" width="48" height="66" rx="7" fill="#fffaf0" stroke="#1d3557" stroke-width="3"/><text x="60" y="68" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="24" fill="#1d3557">+1</text></svg>';
 const UI={tab:'jouer',screen:null,setup:null,matchId:null,playerId:null,addOpen:false,pcolor:COLORS[0],armed:null,recherche:'',filtre:'Tous',liens:[],partage:false,monCode:null};
 const $app=document.getElementById('app');
@@ -440,7 +440,7 @@ const REGLES={
   palet:["Lancez vos palets au plus près du maître, le petit palet posé sur la planche.","À la fin de la mène, l’équipe la mieux placée marque un point par palet plus proche que le meilleur adverse.","Un palet tombé de la planche ne compte pas.","Partie en 12 points."],
   cornhole:["Lancez vos sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."]
 };
-const ARTICLE_JEU={tarot:'https://tojgit.github.io/tiroir-des-habitudes/carnet/regles-tarot/'};
+const ARTICLE_JEU={tarot:'https://tiroirdeshabitudes.com/carnet/regles-tarot/'};
 function reglesHtml(k){const r=REGLES[k]||[];return `<ul class="regles">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
 function ouvrirRegles(k){
   const G=GAMES[k];if(!G)return;
@@ -709,7 +709,7 @@ function settingsView(){
     ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoutez l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
   </section>
   ${estInstallee()?'':`<section class="card stack"><h2 class="sec">Installer l’appli</h2><p class="muted small">Ajoutez l’appli à l’écran d’accueil : elle s’ouvre comme une application et marche hors connexion.</p><button class="btn green block" data-act="installer">Installer l’appli</button></section>`}
-  <a class="card prow" href="https://tojgit.github.io/tiroir-des-habitudes/carnet/?appli=scores" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><b>Le Carnet</b><span class="pmeta" style="display:block">Règles détaillées et idées de jeux</span></span><span aria-hidden="true">›</span></a>
+  <a class="card prow" href="https://tiroirdeshabitudes.com/carnet/?appli=scores" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><b>Le Carnet</b><span class="pmeta" style="display:block">Règles détaillées et idées de jeux</span></span><span aria-hidden="true">›</span></a>
   ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION}</p>`;
 }
 // Animation du gagnant : coupe qui surgit, rayons qui tournent, nom du gagnant et confettis. Un appui la ferme.
@@ -914,8 +914,14 @@ async function syncNow(manual){
     for(const m of DB.matches.filter(m=>!m.ext))rows.push({user_id:me,kind:'partie',id:String(m.id),data:versCloud(m),deleted:false,updated_at:now});
     for(const id of Object.keys(DB.deleted))for(const kind of ['joueur','partie'])rows.push({user_id:me,kind,id:String(id),data:{},deleted:true,updated_at:now});
     for(let i=0;i<rows.length;i+=200){const {error}=await c.from('scores_donnees').upsert(rows.slice(i,i+200),{onConflict:'user_id,kind,id'});if(error)throw error;}
-    const {data,error:e2}=await c.from('scores_donnees').select('kind,id,data,deleted').eq('user_id',me).limit(5000);
-    if(e2)throw e2;
+    // lecture par pages de 1000 (plafond d'une réponse Supabase) jusqu'à la dernière
+    const data=[];
+    for(let from=0;;from+=1000){
+      const {data:page,error:e2}=await c.from('scores_donnees').select('kind,id,data,deleted').eq('user_id',me).order('kind').order('id').range(from,from+999);
+      if(e2)throw e2;
+      data.push(...(page||[]));
+      if(!page||page.length<1000)break;
+    }
     const del={},own={players:[],matches:[]};
     for(const r of data||[]){if(r.deleted)del[r.id]=Date.now();else if(r.kind==='joueur')own.players.push(r.data);else own.matches.push(r.data);}
     DB.players=DB.players.filter(p=>!p.ext);DB.matches=DB.matches.filter(m=>!m.ext);
