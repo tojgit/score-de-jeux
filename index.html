@@ -384,10 +384,12 @@ h1{font-size:23px;white-space:nowrap}
 .leaf u:nth-child(1){top:16%;height:38%;border-radius:999px 999px 12px 12px}.leaf u:nth-child(2){top:61%;bottom:8%}
 .leaf s{position:absolute;right:9%;top:56%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb8,#b8862b);box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .right .leaf s{right:auto;left:9%}
-.door:hover .leaf{transform:rotateY(-18deg)}.door.right:hover .leaf{transform:rotateY(18deg)}
-.door.open .leaf{transform:rotateY(-108deg)}.door.right.open .leaf{transform:rotateY(108deg)}
-.door.open .frame{animation:enter .45s .5s ease-in forwards}
-@keyframes enter{to{transform:scale(1.5);opacity:0}}
+.door:hover .leaf{transform:rotateY(14deg)}.door.right:hover .leaf{transform:rotateY(-14deg)}
+.door.open .leaf{transform:rotateY(84deg)}.door.right.open .leaf{transform:rotateY(-84deg)}
+.main.entre{position:relative;z-index:30;overflow:visible}
+.franchit :is(.top,.tabs,.tiroir,.door b,.door small,.encours,.trophy){opacity:0;transition:opacity .3s .2s}
+.seuil{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at 50% 55%,#ffe3a1,#c98a2c 55%,#4a2a10)}
+.seuil.play{background:radial-gradient(circle at 50% 55%,#8fd3ad,#1f6b4a 55%,#0c2b1e)}
 .books i{position:absolute;left:14%;right:14%;height:9%;border-radius:4px;background:#14284b}
 .books i:nth-child(1){bottom:6%}.books i:nth-child(2){bottom:16%;left:20%;background:#7d1425}.books i:nth-child(3){bottom:26%;right:20%;background:#0f5a43}.books i:nth-child(4){bottom:36%;background:#0d5670;left:18%}.books i:nth-child(5){bottom:46%;right:24%;background:#4b2466}
 .play i{position:absolute;width:34px;height:34px;border-radius:50%;animation:flot 1.6s ease-in-out infinite alternate}
@@ -436,7 +438,7 @@ h1{font-size:23px;white-space:nowrap}
 @keyframes tremble{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 .end{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,8,6,.72);color:#fdf6e3;animation:in .3s}
 .end b{font-size:34px;font-weight:900;text-align:center}.end .go{width:220px}.end .go.alt{color:#fdf6e3;background:rgba(255,255,255,.14)}
-@media (prefers-reduced-motion:reduce){#splash{display:none}.door .leaf,.door.open .frame,.play i{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}.door .leaf,.play i{animation:none;transition:none}}
 .around{display:block;background:var(--soft);border-radius:18px;padding:10px 14px 8px}
 .around label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mut)}.around output{font:900 16px Nunito,sans-serif;color:var(--ink)}
 .range{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;margin:0;touch-action:none;--p:0}
@@ -685,7 +687,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.2';
+const APP_VERSION='3.3';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -1876,7 +1878,23 @@ $app.addEventListener('click',e=>{
   }
 });
 $app.addEventListener('input',e=>{if(e.target.type==='search'&&e.target.id!=='g-search')filtrer(e.target);});
-$app.addEventListener('click',e=>{const d=e.target.closest('.door');if(!d||d.classList.contains('open'))return;d.classList.add('open');setTimeout(()=>{UI.porte=d.dataset.porte;render()},calm()?0:900)});
+/* on avance vers la porte et on passe l'embrasure : toute la pièce grandit autour d'elle */
+function franchir(d){
+  const porte=d.dataset.porte,entrer=()=>{$app.classList.remove('franchit');UI.porte=porte;render()};
+  const m=d.closest('.main');
+  if(calm()||!m){setTimeout(entrer,0);return}
+  const f=d.querySelector('.frame').getBoundingClientRect(),r=m.getBoundingClientRect();
+  const cx=f.left+f.width/2,cy=f.top+f.height*.55,k=1.5*Math.max(innerWidth/f.width,innerHeight/f.height);
+  m.classList.add('entre');$app.classList.add('franchit');m.style.transformOrigin=`${cx-r.left}px ${cy-r.top}px`;
+  const dx=innerWidth/2-cx,dy=innerHeight/2-cy;
+  m.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.45}px,${dy*.45}px) scale(1.35)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:850,delay:250,easing:'cubic-bezier(.55,0,.75,.55)',fill:'forwards'});
+  const s=document.createElement('div');s.className='seuil'+(porte==='salle'?' play':'');document.body.append(s);
+  s.animate([{opacity:0},{opacity:1}],{duration:260,delay:840,fill:'both'}).finished.then(()=>{
+    entrer();glisse=null;$app.querySelectorAll('.main,.top .brand').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+    const n=$app.querySelector('.main');if(n)n.animate([{transform:'scale(.9)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'});
+    s.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}).finished.then(()=>s.remove())})
+}
+$app.addEventListener('click',e=>{const d=e.target.closest('.door');if(!d||d.classList.contains('open'))return;d.classList.add('open');franchir(d)});
 $app.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   const m={'qa-name':'quickadd','pn-new':'savep','pn-edit':'editp','ami-code':'ajout-ami'}[e.target.id];
