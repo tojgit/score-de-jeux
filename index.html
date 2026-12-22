@@ -432,6 +432,17 @@ h1{font-size:23px;white-space:nowrap}
 .solo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 20px 24px;text-align:center;transition:background .2s;overflow-y:auto}
 .solo h2{font-size:26px;font-weight:900}.solo .big{font:700 92px/1 Caveat,cursive}.solo .go{width:min(100%,300px)}.solo p{color:var(--mut)}
 #arena.solo-game .quit{top:14px;right:14px;transform:none}
+#arena .hp{position:absolute;z-index:5;top:14px;left:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fffaf0}
+#arena .hp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#arena:not(.board):not(.solo-game) .hp{top:50%;transform:translateY(-50%)}
+.solo>*{flex-shrink:0}.solo{justify-content:safe center}
+.solo .ordre{font-size:28px;line-height:1.2;min-height:3.6em;display:grid;place-items:center}.solo .ordre2{font-size:19px;color:var(--ink);font-weight:800}.solo .role{font:700 52px/1.1 Caveat,cursive;color:var(--red)}
+.houle{width:min(100%,300px);height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.houle i{display:block;height:100%;background:#0d5670;transform-origin:left;animation:monte linear forwards}.houle.feu i{background:#e8892b}@keyframes monte{from{transform:scaleX(0)}}
+.choix{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(100%,360px)}.choix button{padding:12px 16px;border-radius:99px;background:var(--soft);font-weight:900}
+.lune{width:74px;height:74px;border-radius:50%;background:#f6e9cc;box-shadow:0 0 34px 8px rgba(246,233,204,.35)}.lune.soleil{background:#f2b134;box-shadow:0 0 34px 10px rgba(242,177,52,.45)}
+.flamme{width:52px;height:64px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 75%,#ffe3a1,#e8892b 55%,#a8281c);box-shadow:0 0 40px 10px rgba(232,137,43,.35);animation:vacille .9s ease-in-out infinite alternate}@keyframes vacille{to{scale:1.08 .94;rotate:3deg}}
+#arena.eclair{animation:eclair .45s}@keyframes eclair{20%,60%{background:#dbe7ff}}#arena.secousse{animation:secousse .5s}@keyframes secousse{20%,60%{translate:-10px 0}40%,80%{translate:10px 0}}
+@media (prefers-reduced-motion:reduce){.flamme,#arena.eclair,#arena.secousse{animation:none}}
 .count{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:300px}.count button{width:52px;height:52px;border-radius:16px;background:var(--soft);font-size:19px}
 .die1{width:120px;height:120px;border-radius:26px;background:#fffaf0;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;padding:14px;box-shadow:inset 0 -9px 0 rgba(0,0,0,.14),0 14px 22px var(--shadow)}
 .die1 u{width:20px;height:20px;border-radius:50%}.die1 u.on{background:#1f2a44}.die1.roll{animation:spin .45s}@keyframes spin{from{transform:rotate(-360deg) scale(.5)}}
@@ -691,7 +702,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.5';
+const APP_VERSION='3.6';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -1951,6 +1962,55 @@ $app.addEventListener('keydown',e=>{
 });
 
 const RED='#a8281c',BLUE='#14284b',GREEN='#14704d',NAME=['Rouge','Bleu'],COL=[RED,BLUE];
+/* ---------- Sons et ambiances : synthétisés, doux (tout passe sous 3 kHz), sans fichier ---------- */
+const SON_CLE='scores-son';
+let sonCoupe=(()=>{try{return localStorage.getItem(SON_CLE)==='0'}catch(e){return false}})();
+let sortie=null,bruitBuf=null;
+function bus(){if(sonCoupe||!audio||audio.state==='closed')return null;
+  if(!sortie){const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=3000;sortie=audio.createGain();sortie.gain.value=.9;sortie.connect(f).connect(audio.destination)}return sortie}
+function enveloppe(g,t,v,att,dur){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur)}
+function note(f,dur=.15,{v=.16,type='triangle',d=0,a=.008,vers}={}){const o=bus();if(!o)return;const t=audio.currentTime+d,s=audio.createOscillator(),g=audio.createGain();
+  s.type=type;s.frequency.setValueAtTime(f,t);if(vers)s.frequency.exponentialRampToValueAtTime(vers,t+dur);enveloppe(g,t,v,a,dur);s.connect(g).connect(o);s.start(t);s.stop(t+dur+.05)}
+function souffle(dur=.2,{v=.2,f=900,vers,type='lowpass',q=.7,d=0,a=.01}={}){const o=bus();if(!o)return;
+  if(!bruitBuf){bruitBuf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);const c=bruitBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  const t=audio.currentTime+d,s=audio.createBufferSource(),fl=audio.createBiquadFilter(),g=audio.createGain();s.buffer=bruitBuf;s.loop=true;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(vers)fl.frequency.exponentialRampToValueAtTime(vers,t+dur);
+  enveloppe(g,t,v,a,dur);s.connect(fl).connect(g).connect(o);s.start(t,Math.random());s.stop(t+dur+.05)}
+const BRUIT={
+  tap:(f=420)=>note(f,.07,{v:.12}),
+  bip:()=>note(520,.12),
+  go:()=>{note(660,.12);note(990,.25,{d:.07})},
+  rate:()=>note(220,.35,{vers:110,v:.2}),
+  point:()=>[523,659,784].forEach((f,i)=>note(f,.18,{d:i*.07})),
+  choc:()=>{note(190,.09,{v:.22,vers:120});souffle(.05,{v:.1,f:1800})},
+  bande:()=>note(130,.07,{v:.12}),
+  jeton:()=>{note(300,.08,{vers:180,d:.12});note(210,.09,{d:.22,v:.1})},
+  trait:()=>souffle(.12,{v:.14,f:600,vers:2200,type:'bandpass',q:2}),
+  boum:()=>{souffle(1.3,{v:.55,f:700,vers:60});note(90,.9,{v:.4,type:'sine',vers:35})},
+  de:()=>[0,.07,.13,.2,.28].forEach((d,i)=>{note(240+Math.random()*180,.05,{d,v:.1});souffle(.04,{d,v:.1,f:1400})}),
+  piece:()=>{note(988,.1,{v:.1});note(1319,.25,{d:.08,v:.1})},
+  gagne:()=>[523,659,784,1047].forEach((f,i)=>note(f,i<3?.2:.7,{d:i*.13,v:.15})),
+  nul:()=>{note(392,.25);note(330,.45,{d:.2})},
+  cloche:(d=0)=>[[294,.18,2.4],[588,.07,1.6],[812,.04,1]].forEach(([f,v,l])=>note(f,l,{v,type:'sine',d})),
+  hibou:()=>{note(392,.35,{type:'sine',v:.09,a:.08,vers:370});note(330,.6,{type:'sine',v:.09,a:.1,d:.5,vers:300})},
+  loup:()=>{note(260,1.8,{type:'sine',v:.1,a:.5,vers:420});note(420,1.4,{type:'sine',v:.07,a:.2,d:1.5,vers:240})},
+  tonnerre:()=>{souffle(2.4,{v:.4,f:320,vers:50,a:.08});souffle(1,{v:.18,f:900,vers:100,d:.15})},
+  vague:()=>souffle(2.6,{v:.3,f:250,vers:1300,a:1.3}),
+  mouette:()=>[0,.3].forEach(d=>note(950,.22,{type:'sine',v:.05,d,a:.05,vers:720})),
+  craque:()=>souffle(.04,{v:.06+Math.random()*.08,f:500+Math.random()*900,type:'bandpass',q:3})
+};
+/* une ambiance = de petits évènements relancés tant qu'on ne l'arrête pas */
+function ambiance(genre){let fini=false;const ids=[];
+  const toujours=(fn,min,max)=>{const i=ids.length;const tour=()=>{if(fini)return;fn();ids[i]=setTimeout(tour,min+Math.random()*(max-min))};ids[i]=setTimeout(tour,60)};
+  if(genre==='mer'){toujours(BRUIT.vague,2200,3400);toujours(BRUIT.mouette,7000,14000)}
+  if(genre==='nuit'){toujours(()=>souffle(4.5,{v:.1,f:220,vers:520,a:2}),3200,4200);toujours(BRUIT.hibou,6000,12000)}
+  if(genre==='feu'){toujours(()=>souffle(3,{v:.09,f:260,a:1}),2000,2400);toujours(BRUIT.craque,90,520)}
+  if(genre==='meche'){toujours(()=>souffle(.5,{v:.05,f:2400,type:'bandpass',a:.1}),300,420);toujours(()=>note(150,.06,{v:.14}),600,600)}
+  return ()=>{fini=true;ids.forEach(clearTimeout)}}
+/* la voix du meneur, quand le téléphone en a une en français */
+function dire(txt){const v=window.speechSynthesis;if(!v||sonCoupe)return;v.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.95;v.speak(u)}
+const taire=()=>{if(window.speechSynthesis)speechSynthesis.cancel()};
+const HP=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="m16 9 6 6M22 9l-6 6"/>'}</svg>`;
+
 const A=document.getElementById('arena');let stop=()=>{};
 const art=s=>`<svg class="vig" viewBox="0 0 64 64" aria-hidden="true">${s}</svg>`;
 const ARCADE=[
@@ -1963,28 +2023,35 @@ const ARCADE=[
 const JEUX=[...ARCADE,
  ['crew','Le chrono aveugle','Qui s’arrête au plus près de 10 secondes ?',chrono,art(`<rect width="64" height="64" fill="#4b2466"/><circle cx="32" cy="35" r="19" fill="#fdf6e3"/><path d="M32 35V22M27 10h10" stroke="#14284b" stroke-width="4" stroke-linecap="round"/>`)],
  ['crew','La patate chaude','Un mot, on passe, avant l’explosion',potato,art(`<rect width="64" height="64" fill="${RED}"/><ellipse cx="30" cy="39" rx="20" ry="16" fill="#d9a55c"/><path d="M42 26q6-12 12-10" stroke="#fdf6e3" stroke-width="3" fill="none"/><circle cx="55" cy="15" r="5" fill="#ffd766"/>`)],
- ['crew','Le cochon','Au dé : relancer ou garder ?',pig,art(`<rect width="64" height="64" fill="${GREEN}"/><rect x="15" y="15" width="34" height="34" rx="8" fill="#fffaf0" transform="rotate(10 32 32)"/><circle cx="25" cy="25" r="3.5" fill="#1f2a44"/><circle cx="32" cy="32" r="3.5" fill="#1f2a44"/><circle cx="39" cy="39" r="3.5" fill="#1f2a44"/>`)]
+ ['crew','Le cochon','Au dé : relancer ou garder ?',pig,art(`<rect width="64" height="64" fill="${GREEN}"/><rect x="15" y="15" width="34" height="34" rx="8" fill="#fffaf0" transform="rotate(10 32 32)"/><circle cx="25" cy="25" r="3.5" fill="#1f2a44"/><circle cx="32" cy="32" r="3.5" fill="#1f2a44"/><circle cx="39" cy="39" r="3.5" fill="#1f2a44"/>`)],
+ ['group','Le village endormi','6 à 15 · des loups parmi nous',village,art(`<rect width="64" height="64" fill="#14284b"/><circle cx="45" cy="18" r="10" fill="#fdf6e3"/><path d="M8 64V40l13-12 13 12v24zM34 64V46l11-10 11 10v18z" fill="#0b1830"/><rect x="17" y="46" width="8" height="8" fill="#ffd766"/>`)],
+ ['group','Tempête à bord','3 à 8 · tous contre la mer',tempete,art(`<rect width="64" height="64" fill="#33528c"/><path d="M32 10v30h18z" fill="#fdf6e3"/><path d="M14 40h36l-6 10H20z" fill="#6e3b22"/><path d="M0 50q8-8 16 0t16 0 16 0 16 0v14H0z" fill="#0d5670"/>`)],
+ ['group','L’infiltré','4 à 10 · un mot n’est pas comme les autres',infiltre,art(`<rect width="64" height="64" fill="#2e3733"/><circle cx="14" cy="32" r="8" fill="#f2e6cd"/><circle cx="32" cy="32" r="8" fill="${RED}"/><circle cx="50" cy="32" r="8" fill="#f2e6cd"/>`)],
+ ['group','La veillée','3 à 10 · une histoire au coin du feu',veillee,art(`<rect width="64" height="64" fill="#2b1a12"/><path d="M32 10q18 20 10 32-4 7-10 7t-10-7q-6-10 3-20 1 8 6 9-5-10 1-21z" fill="#e8892b"/><path d="M14 54l36-6M14 48l36 6" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/>`)]
 ];
 let P=[];
-function joueursSalle(){const n=DB.players.filter(p=>!p.ext).map(p=>p.name);while(n.length<8)n.push('Joueur '+(n.length+1));P=n.map(x=>[x]);}
-function salleView(){joueursSalle();return `<div id="s5">${[['live','En même temps','Face à face, le téléphone posé entre vous.'],['turns','Chacun son tour','On se passe le téléphone, ou on le pose à plat.'],['crew','En bande','De 2 à 8 joueurs, on se passe le téléphone.']].map(([z,t,d])=>`<h2 class="sec2">${t}</h2><p class="hint">${d}</p><div class="arcade">${JEUX.map((j,i)=>j[0]===z?`<button class="acard" data-act="arcade" data-i="${i}">${j[4]}<span><b>${j[1]}</b><small>${j[2]}</small></span></button>`:'').join('')}</div>`).join('')}</div>`;}
-function launch(fn){stop();A.innerHTML='';A.className='on';const timers=[];let raf=0;
- const t={later:(f,ms)=>timers.push(setTimeout(f,ms)),frame:f=>raf=requestAnimationFrame(f),end(w){if(w>=0)t.later(()=>fete('Victoire',NAME[w]),500);t.later(()=>{const e=document.createElement('div');e.className='end';e.innerHTML=`<b>${w<0?'Match nul':NAME[w]+' gagne !'}</b><button class="go">Revanche</button><button class="go alt">Autre jeu</button>`;A.append(e);const [again,other]=e.querySelectorAll('button');again.onclick=()=>launch(fn);other.onclick=close},600)}};
- stop=()=>{timers.forEach(clearTimeout);cancelAnimationFrame(raf)};
- const q=document.createElement('button');q.className='quit';q.textContent='×';q.setAttribute('aria-label','Quitter le jeu');q.onclick=close;A.append(q);fn(t)}
+function joueursSalle(){const n=DB.players.filter(p=>!p.ext).map(p=>p.name);while(n.length<15)n.push('Joueur '+(n.length+1));P=n.map(x=>[x]);}
+function salleView(){joueursSalle();return `<div id="s5">${[['live','En même temps','Face à face, le téléphone posé entre vous.'],['turns','Chacun son tour','On se passe le téléphone, ou on le pose à plat.'],['group','Tous ensemble','Le téléphone mène la partie, avec la voix et l’ambiance. Montez le son.'],['crew','En bande','De 2 à 8 joueurs, on se passe le téléphone.']].map(([z,t,d])=>`<h2 class="sec2">${t}</h2><p class="hint">${d}</p><div class="arcade">${JEUX.map((j,i)=>j[0]===z?`<button class="acard" data-act="arcade" data-i="${i}">${j[4]}<span><b>${j[1]}</b><small>${j[2]}</small></span></button>`:'').join('')}</div>`).join('')}</div>`;}
+function launch(fn){stop();A.innerHTML='';A.className='on';const timers=[],amb=[];let raf=0,veille=null;
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(v=>veille=v,()=>{})}catch(e){}
+ const t={ambiance:g=>{const x=ambiance(g);amb.push(x);return x},later:(f,ms)=>timers.push(setTimeout(f,ms)),frame:f=>raf=requestAnimationFrame(f),end(w){t.later(w<0?BRUIT.nul:BRUIT.gagne,200);if(w>=0)t.later(()=>fete('Victoire',NAME[w]),500);t.later(()=>{const e=document.createElement('div');e.className='end';e.innerHTML=`<b>${w<0?'Match nul':NAME[w]+' gagne !'}</b><button class="go">Revanche</button><button class="go alt">Autre jeu</button>`;A.append(e);const [again,other]=e.querySelectorAll('button');again.onclick=()=>launch(fn);other.onclick=close},600)}};
+ stop=quoi=>{timers.forEach(clearTimeout);cancelAnimationFrame(raf);if(quoi==='chrono')return;amb.forEach(x=>x());taire();if(veille)veille.release().catch(()=>{});veille=null};
+ const q=document.createElement('button');q.className='quit';q.textContent='×';q.setAttribute('aria-label','Quitter le jeu');q.onclick=close;A.append(q);
+ const hp=document.createElement('button');hp.className='hp';const peint=()=>{hp.innerHTML=HP(!sonCoupe);hp.setAttribute('aria-label',sonCoupe?'Remettre le son':'Couper le son')};peint();
+ hp.onclick=()=>{sonCoupe=!sonCoupe;try{localStorage.setItem(SON_CLE,sonCoupe?'0':'1')}catch(e){}if(sortie)sortie.gain.value=sonCoupe?0:.9;if(sonCoupe)taire();else BRUIT.go();peint()};A.append(hp);fn(t)}
 function close(){stop();A.className='';A.innerHTML=''}
 function halves(){return [1,0].map(p=>{const d=document.createElement('div');d.className='half'+(p?' top':'');d.style.background=COL[p];d.innerHTML='<b></b><em></em><span></span>';A.append(d);return d}).reverse()}
 const say=(d,b,s,em)=>{d.children[0].textContent=b;d.children[2].textContent=s||'';if(em!==undefined)d.children[1].textContent=em};
 function reflex(t){const H=halves(),score=[0,0],ready=[false,false];let state='wait',round=0;
  const idle=()=>{state='wait';ready.fill(false);H.forEach((d,p)=>{d.style.background=COL[p];say(d,'Prêt ?','Touchez votre moitié',score[p])})};
  const go=()=>{state='armed';const r=++round;H.forEach(d=>{d.style.background='#2b1a12';say(d,'Attendez…','Ne touchez pas encore')});
-  t.later(()=>{if(r!==round||state!=='armed')return;state='go';H.forEach(d=>{d.style.background=GREEN;say(d,'MAINTENANT !','')})},1500+Math.random()*2800)};
- const point=(w,why)=>{state='pause';round++;score[w]++;H.forEach((d,p)=>{d.style.background=COL[w];say(d,p===w?'Point pour vous':'Point pour l’autre',why,score[p])});if(score[w]>=5)t.end(w);else t.later(idle,1600)};
- H.forEach((d,p)=>d.onpointerdown=()=>{if(state==='wait'){ready[p]=true;say(d,'Prêt !','On attend l’autre');if(ready[0]&&ready[1])go()}else if(state==='armed')point(1-p,'Faux départ');else if(state==='go')point(p,'Plus rapide')});idle()}
+  t.later(()=>{if(r!==round||state!=='armed')return;state='go';BRUIT.go();H.forEach(d=>{d.style.background=GREEN;say(d,'MAINTENANT !','')})},1500+Math.random()*2800)};
+ const point=(w,why)=>{state='pause';round++;score[w]++;why==='Faux départ'?BRUIT.rate():BRUIT.point();H.forEach((d,p)=>{d.style.background=COL[w];say(d,p===w?'Point pour vous':'Point pour l’autre',why,score[p])});if(score[w]>=5)t.end(w);else t.later(idle,1600)};
+ H.forEach((d,p)=>d.onpointerdown=()=>{if(state==='wait'){BRUIT.tap();ready[p]=true;say(d,'Prêt !','On attend l’autre');if(ready[0]&&ready[1])go()}else if(state==='armed')point(1-p,'Faux départ');else if(state==='go')point(p,'Plus rapide')});idle()}
 function tug(t){const H=halves();let pos=50,on=false,n=3;
  A.insertAdjacentHTML('beforeend','<i class="rope"></i><i class="knot" style="top:50%"></i>');const knot=A.querySelector('.knot');
- const count=()=>{H.forEach(d=>say(d,n?String(n):'Tapotez !','Tirez le nœud chez vous'));if(n--)t.later(count,800);else on=true};count();
- H.forEach((d,p)=>d.onpointerdown=()=>{if(!on)return;pos+=p?-2.6:2.6;knot.style.top=pos+'%';if(pos>=80||pos<=20){on=false;t.end(pos>=80?0:1)}})}
+ const count=()=>{n?BRUIT.bip():BRUIT.go();H.forEach(d=>say(d,n?String(n):'Tapotez !','Tirez le nœud chez vous'));if(n--)t.later(count,800);else on=true};count();
+ H.forEach((d,p)=>d.onpointerdown=()=>{if(!on)return;BRUIT.tap(p?260:340);pos+=p?-2.6:2.6;knot.style.top=pos+'%';if(pos>=80||pos<=20){on=false;t.end(pos>=80?0:1)}})}
 function hockey(t){const c=document.createElement('canvas');A.append(c);const W=A.clientWidth,H=A.clientHeight,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
  const U=Math.min(W,H*.62),R=U*.095,r=U*.055,goal=U*.44,score=[0,0],pad=[{x:W/2,y:H*.84,vx:0,vy:0},{x:W/2,y:H*.16,vx:0,vy:0}],puck={x:W/2,y:H/2,vx:0,vy:0},fingers={};let wait=40,done=false;
  const place=p=>{puck.x=W/2;puck.y=H/2+(p?-1:1)*H*.12;puck.vx=puck.vy=0;wait=40};place(0);
@@ -1992,11 +2059,11 @@ function hockey(t){const c=document.createElement('canvas');A.append(c);const W=
  c.onpointerdown=e=>{fingers[e.pointerId]=e.clientY-c.getBoundingClientRect().top<H/2?1:0;c.setPointerCapture(e.pointerId);at(e)};c.onpointermove=at;c.onpointerup=c.onpointercancel=e=>delete fingers[e.pointerId];
  const disc=(px,py,rr,col)=>{x.beginPath();x.arc(px,py,rr,0,7);x.fillStyle=col;x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=10;x.shadowOffsetY=5;x.fill();x.shadowColor='transparent'};
  const step=()=>{if(wait>0)wait--;else if(!done)for(let s=0;s<4;s++){puck.x+=puck.vx/4;puck.y+=puck.vy/4;
-    for(const m of pad){const dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy)||1;if(d<R+r){const ux=dx/d,uy=dy/d,rel=(puck.vx-m.vx*.6)*ux+(puck.vy-m.vy*.6)*uy;puck.x=m.x+ux*(R+r);puck.y=m.y+uy*(R+r);if(rel<0){puck.vx-=1.9*rel*ux;puck.vy-=1.9*rel*uy}}}
-    if(puck.x<r){puck.x=r;puck.vx=Math.abs(puck.vx)}if(puck.x>W-r){puck.x=W-r;puck.vx=-Math.abs(puck.vx)}
+    for(const m of pad){const dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy)||1;if(d<R+r){const ux=dx/d,uy=dy/d,rel=(puck.vx-m.vx*.6)*ux+(puck.vy-m.vy*.6)*uy;puck.x=m.x+ux*(R+r);puck.y=m.y+uy*(R+r);if(rel<0){BRUIT.choc();puck.vx-=1.9*rel*ux;puck.vy-=1.9*rel*uy}}}
+    if(puck.x<r){puck.x=r;if(puck.vx<-1)BRUIT.bande();puck.vx=Math.abs(puck.vx)}if(puck.x>W-r){puck.x=W-r;if(puck.vx>1)BRUIT.bande();puck.vx=-Math.abs(puck.vx)}
     const inGoal=Math.abs(puck.x-W/2)<goal/2;
     if(puck.y<r&&!inGoal){puck.y=r;puck.vy=Math.abs(puck.vy)}if(puck.y>H-r&&!inGoal){puck.y=H-r;puck.vy=-Math.abs(puck.vy)}
-    if(puck.y<-r||puck.y>H+r){const w=puck.y<0?0:1;score[w]++;if(score[w]>=5){done=true;puck.y=-99;t.end(w)}else place(1-w);break}}
+    if(puck.y<-r||puck.y>H+r){const w=puck.y<0?0:1;score[w]++;BRUIT.point();if(score[w]>=5){done=true;puck.y=-99;t.end(w)}else place(1-w);break}}
   const sp=Math.hypot(puck.vx,puck.vy),max=U*.045;if(sp>max){puck.vx*=max/sp;puck.vy*=max/sp}puck.vx*=.994;puck.vy*=.994;
   x.fillStyle='#0f5a43';x.fillRect(0,0,W,H);x.strokeStyle='rgba(253,246,227,.5)';x.lineWidth=3;x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();x.beginPath();x.arc(W/2,H/2,U*.16,0,7);x.stroke();
   x.fillStyle='#092f23';x.fillRect((W-goal)/2,0,goal,12);x.fillRect((W-goal)/2,H-12,goal,12);
@@ -2009,7 +2076,7 @@ function four(t){const up=header('Quatre à la suite'),g=Array(42).fill(-1),wins
  const grid=document.createElement('div');grid.className='p4';A.append(grid);
  g.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Colonne '+(i%7+1));b.onclick=()=>play(i%7);grid.append(b)});
  const count=()=>['',''];
- function play(col){if(over)return;let r=5;while(r>=0&&g[r*7+col]>=0)r--;if(r<0)return;const i=r*7+col;g[i]=turn;const b=grid.children[i];b.style.setProperty('--c',turn?'#3f6fc4':'#c93a2c');b.style.setProperty('--from',-(r+1)*115+'%');b.classList.add('f');
+ function play(col){if(over)return;let r=5;while(r>=0&&g[r*7+col]>=0)r--;if(r<0)return;const i=r*7+col;g[i]=turn;BRUIT.jeton();const b=grid.children[i];b.style.setProperty('--c',turn?'#3f6fc4':'#c93a2c');b.style.setProperty('--from',-(r+1)*115+'%');b.classList.add('f');
   for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const line=[i];for(const s of [1,-1])for(let k=1;k<4;k++){const y=r+dr*k*s,x=col+dc*k*s;if(y<0||y>5||x<0||x>6||g[y*7+x]!==turn)break;line.push(y*7+x)}
    if(line.length>=4){over=true;line.forEach(j=>grid.children[j].classList.add('w'));up(turn,count(),NAME[turn]+' aligne quatre jetons');t.end(turn);return}}
   if(g.every(v=>v>=0)){over=true;t.end(-1);return}turn=1-turn;up(turn,count())}
@@ -2018,31 +2085,31 @@ function boxes(t){const up=header('Les petits carrés'),N=4,score=[0,0],drawn=ne
  const b=document.createElement('div');b.className='dots';A.append(b);const u=100/N,cells=[];
  const put=(el,cls,l,tp,w,hh)=>{el.className=cls;Object.assign(el.style,{left:l,top:tp,width:w,height:hh});b.append(el);return el};
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)cells.push({q:put(document.createElement('div'),'q',`calc(${x*u}% + 9px)`,`calc(${y*u}% + 9px)`,`calc(${u}% - 18px)`,`calc(${u}% - 18px)`),sides:[`h${x},${y}`,`h${x},${y+1}`,`v${x},${y}`,`v${x+1},${y}`]});
- const edge=(id,l,tp,w,hh)=>{const e=put(document.createElement('button'),'e',l,tp,w,hh);e.dataset.id=id;e.setAttribute('aria-label','Trait');e.onclick=()=>{if(drawn.has(id))return;drawn.add(id);e.style.setProperty('--c',turn?'#3f6fc4':'#c93a2c');e.classList.add('f');let got=0;
+ const edge=(id,l,tp,w,hh)=>{const e=put(document.createElement('button'),'e',l,tp,w,hh);e.dataset.id=id;e.setAttribute('aria-label','Trait');e.onclick=()=>{if(drawn.has(id))return;drawn.add(id);BRUIT.trait();e.style.setProperty('--c',turn?'#3f6fc4':'#c93a2c');e.classList.add('f');let got=0;
    cells.forEach(c=>{if(c.sides.includes(id)&&c.sides.every(s=>drawn.has(s))){got++;score[turn]++;c.q.style.setProperty('--c',COL[turn]);c.q.classList.add('f');c.q.textContent=NAME[turn][0]}});
-   if(!got)turn=1-turn;up(turn,score,got?NAME[turn]+' rejoue':'');if(score[0]+score[1]===N*N)t.end(score[0]===score[1]?-1:score[0]>score[1]?0:1)}};
+   if(got)BRUIT.point();else turn=1-turn;up(turn,score,got?NAME[turn]+' rejoue':'');if(score[0]+score[1]===N*N)t.end(score[0]===score[1]?-1:score[0]>score[1]?0:1)}};
  for(let y=0;y<=N;y++)for(let x=0;x<N;x++)edge(`h${x},${y}`,`calc(${x*u}% + 11px)`,`calc(${y*u}% - 9px)`,`calc(${u}% - 22px)`,'18px');
  for(let y=0;y<N;y++)for(let x=0;x<=N;x++)edge(`v${x},${y}`,`calc(${x*u}% - 9px)`,`calc(${y*u}% + 11px)`,'18px',`calc(${u}% - 22px)`);
  for(let y=0;y<=N;y++)for(let x=0;x<=N;x++)put(document.createElement('i'),'d',x*u+'%',y*u+'%','14px','14px');
  up(0,score)}
 /* ---- en bande : chacun son tour ---- */
 function solo(){A.classList.add('solo-game');const s=document.createElement('div');s.className='solo';A.append(s);return s}
-function howMany(s,title,rule,go){s.innerHTML=`<h2>${title}</h2><p>${rule}</p><div class="big">4</div><b>joueurs</b><span class="sl"><input type="range" class="range" min="2" max="8" step="0.01" value="4" aria-label="Nombre de joueurs"></span><p></p><button class="go">C’est parti</button>`;
- const r=s.querySelector('.range');let n=4;const show=v=>{n=v;s.querySelector('.big').textContent=v;s.querySelector('.sl + p').textContent=P.slice(0,v).map(p=>p[0]).join(', ')};
- slider(r,show);show(4);s.querySelector('.go').onclick=()=>go(P.slice(0,n).map(p=>p[0]))}
-function over_(t,title,again,scores){fete('Victoire',title.replace(/ gagne !$/,''),scores);const e=document.createElement('div');e.className='end';e.innerHTML=`<b>${title}</b><button class="go">Rejouer</button><button class="go alt">Autre jeu</button>`;A.append(e);const [r,o]=e.querySelectorAll('button');r.onclick=again;o.onclick=close}
+function howMany(s,title,rule,go,min=2,max=8,def=4){s.innerHTML=`<h2>${title}</h2><p>${rule}</p><div class="big">${def}</div><b>joueurs</b><span class="sl"><input type="range" class="range" min="${min}" max="${max}" step="0.01" value="${def}" aria-label="Nombre de joueurs"></span><p></p><button class="go">C’est parti</button>`;
+ const r=s.querySelector('.range');let n=def;const show=v=>{n=v;s.querySelector('.big').textContent=v;s.querySelector('.sl + p').textContent=P.slice(0,v).map(p=>p[0]).join(', ')};
+ slider(r,show);show(def);s.querySelector('.go').onclick=()=>go(P.slice(0,n).map(p=>p[0]))}
+function over_(t,title,again,scores){BRUIT.gagne();fete('Victoire',title.replace(/ gagne !$/,''),scores);const e=document.createElement('div');e.className='end';e.innerHTML=`<b>${title}</b><button class="go">Rejouer</button><button class="go alt">Autre jeu</button>`;A.append(e);const [r,o]=e.querySelectorAll('button');r.onclick=again;o.onclick=close}
 function chrono(t){const s=solo(),again=()=>launch(chrono);howMany(s,'Le chrono aveugle','Arrêtez le chrono à 10 secondes pile, sans le voir.',names=>{let i=0;const res=[];
  const turn=()=>{if(i===names.length){const best=res.slice().sort((a,b)=>a.gap-b.gap)[0];s.innerHTML=`<h2>Résultats</h2><div class="board8">${res.slice().sort((a,b)=>a.gap-b.gap).map(r=>`<div><b>${esc(r.n)}</b><span>${r.v.toFixed(2).replace('.',',')} s</span></div>`).join('')}</div>`;t.later(()=>over_(t,best.n+' gagne !',again,res.map(r=>[r.n,r.v,2,' s'])),2200);return}
   s.innerHTML=`<h2>À ${names[i]}</h2><p>Le chiffre disparaît après 3 secondes.</p><div class="big">0,0</div><button class="go">Démarrer</button>`;const big=s.querySelector('.big'),b=s.querySelector('.go');let t0=0;
-  b.onclick=()=>{if(!t0){t0=performance.now();b.textContent='Stop !';const tick=()=>{const d=(performance.now()-t0)/1000;big.textContent=d<3?d.toFixed(1).replace('.',','):'?';t.frame(tick)};tick()}
-   else{const v=(performance.now()-t0)/1000;stop();res.push({n:names[i],v,gap:Math.abs(10-v)});big.textContent=v.toFixed(2).replace('.',',');b.textContent='Au suivant';b.onclick=()=>{i++;turn()}}}};turn()})}
+  b.onclick=()=>{if(!t0){BRUIT.go();t0=performance.now();b.textContent='Stop !';const tick=()=>{const d=(performance.now()-t0)/1000;big.textContent=d<3?d.toFixed(1).replace('.',','):'?';t.frame(tick)};tick()}
+   else{const v=(performance.now()-t0)/1000;stop('chrono');BRUIT.bip();res.push({n:names[i],v,gap:Math.abs(10-v)});big.textContent=v.toFixed(2).replace('.',',');b.textContent='Au suivant';b.onclick=()=>{i++;turn()}}}};turn()})}
 const THEMES=['Des fruits','Des métiers','Des villes de France','Des animaux de la ferme','Des sports','Ce qu’on met dans une valise','Des prénoms en A','Des plats','Des films d’animation','Des instruments de musique'];
 function potato(t){const s=solo(),again=()=>launch(potato);howMany(s,'La patate chaude','Dites un mot du thème, puis passez vite le téléphone. La mèche est cachée.',names=>{const lives=names.map(()=>2);let i=0;
  const ready=()=>{s.style.background='';s.innerHTML=`<p>Thème</p><h2>${THEMES[Math.random()*THEMES.length|0]}</h2><p><b>${names[i]}</b> commence</p><button class="go">Allumer la mèche</button>`;s.querySelector('.go').onclick=burn};
  const next=()=>{do i=(i+1)%names.length;while(!lives[i])};
- const burn=()=>{const theme=s.querySelector('h2').textContent;const show=()=>{s.querySelector('h2 + p').innerHTML=`<b>${names[i]}</b>, à vous`};
-  s.innerHTML=`<h2>${theme}</h2><p></p><div class="potato"></div><button class="go">Dit ! Je passe</button>`;show();s.querySelector('.go').onclick=()=>{next();show()};
-  t.later(()=>{lives[i]--;try{navigator.vibrate&&navigator.vibrate([200,80,300])}catch(e){}s.style.background='color-mix(in srgb,var(--red) 30%,var(--paper))';
+ const burn=()=>{const theme=s.querySelector('h2').textContent;const meche=t.ambiance('meche');const show=()=>{s.querySelector('h2 + p').innerHTML=`<b>${names[i]}</b>, à vous`};
+  s.innerHTML=`<h2>${theme}</h2><p></p><div class="potato"></div><button class="go">Dit ! Je passe</button>`;show();s.querySelector('.go').onclick=()=>{BRUIT.tap(500);next();show()};
+  t.later(()=>{meche();BRUIT.boum();lives[i]--;try{navigator.vibrate&&navigator.vibrate([200,80,300])}catch(e){}s.style.background='color-mix(in srgb,var(--red) 30%,var(--paper))';
    s.innerHTML=`<h2>Boum !</h2><p>${names[i]} ${lives[i]?'perd une vie':'est éliminé'}</p><div class="board8">${names.map((n,k)=>`<div><b>${esc(n)}</b><span>${'● '.repeat(lives[k])||'éliminé'}</span></div>`).join('')}</div><button class="go">Continuer</button>`;
    const left=names.filter((_,k)=>lives[k]);if(left.length===1){over_(t,left[0]+' gagne !',again);return}if(!lives[i])next();s.querySelector('.go').onclick=ready},8000+Math.random()*14000)};ready()})}
 function pig(t){const s=solo(),again=()=>launch(pig);howMany(s,'Le cochon','Relancez pour grossir la cagnotte, gardez-la avant de tomber sur 1. Premier à 50.',names=>{const score=names.map(()=>0);let i=0,pot=0,lock=false;
@@ -2050,10 +2117,95 @@ function pig(t){const s=solo(),again=()=>launch(pig);howMany(s,'Le cochon','Rela
  const q=x=>s.querySelector(x),die=q('.die1');
  const paint=msg=>{q('h2').textContent='À '+names[i];q('p').textContent=msg||'Cagnotte : '+pot;q('.board8').innerHTML=names.map((n,k)=>`<div class="${k===i?'turn':''}"><b>${esc(n)}</b><span>${score[k]}</span></div>`).join('');q('[data-a=keep]').disabled=!pot};
  const pass=()=>{pot=0;i=(i+1)%names.length;lock=false;paint()};
- q('[data-a=roll]').onclick=()=>{if(lock)return;const v=1+(Math.random()*6|0);die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');[...die.children].forEach((u,k)=>u.className=PIPS[v].includes(k)?'on':'');
-  if(v===1){lock=true;pot=0;paint('Un 1 : la cagnotte est perdue !');t.later(pass,1400)}else{pot+=v;paint()}};
- q('[data-a=keep]').onclick=()=>{if(lock||!pot)return;score[i]+=pot;if(score[i]>=50){lock=true;paint();over_(t,names[i]+' gagne !',again,names.map((n,k)=>[n,score[k]]))}else pass()};
+ q('[data-a=roll]').onclick=()=>{if(lock)return;const v=1+(Math.random()*6|0);die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');BRUIT.de();[...die.children].forEach((u,k)=>u.className=PIPS[v].includes(k)?'on':'');
+  if(v===1){t.later(BRUIT.rate,300);lock=true;pot=0;paint('Un 1 : la cagnotte est perdue !');t.later(pass,1400)}else{pot+=v;paint()}};
+ q('[data-a=keep]').onclick=()=>{if(lock||!pot)return;BRUIT.piece();score[i]+=pot;if(score[i]>=50){lock=true;paint();over_(t,names[i]+' gagne !',again,names.map((n,k)=>[n,score[k]]))}else pass()};
  [...die.children].forEach((u,k)=>u.className=PIPS[5].includes(k)?'on':'');paint()})}
+/* ---- tous ensemble : le téléphone au milieu mène la partie ---- */
+const piocher=l=>l[Math.random()*l.length|0];
+const liste=(noms,choisir,classe='')=>`<div class="choix ${classe}">${noms.map(([k,n])=>`<button data-k="${k}">${esc(n)}</button>`).join('')}</div>`;
+function ecran(s,html){s.innerHTML=html;s.scrollTop=0;return s}
+function surChoix(s,fn){s.querySelectorAll('.choix button').forEach(b=>b.onclick=()=>fn(+b.dataset.k,b))}
+/* chacun regarde son secret à tour de rôle */
+function distribuer(s,names,secret,fini){let i=0;const tour=()=>{if(i===names.length){fini();return}
+  ecran(s,`<p>Passez le téléphone à</p><h2>${esc(names[i])}</h2><p>Les autres ne regardent pas.</p><button class="go">Voir mon secret</button>`);
+  s.querySelector('.go').onclick=()=>{BRUIT.tap(300);ecran(s,`${secret(i)}<button class="go">Caché ! Au suivant</button>`);s.querySelector('.go').onclick=()=>{BRUIT.tap();i++;tour()}}};tour()}
+
+const ORDRES=['Tous à bâbord ! Penchez-vous à gauche.','Tous à tribord ! Penchez-vous à droite.','Écopez ! Tout le monde vide l’eau avec un seau.','Hissez la voile ! Tirez tous sur la corde.','Tout le monde debout sur le pont !','Aplatissez-vous ! La bôme arrive.','Criez « Terre ! » tous en même temps.','Comptez jusqu’à {N}, chacun un chiffre, sans vous couper.','{A}, à la barre ! Tourne-la de toutes tes forces.','{A} et {B}, tapez dans les mains trois fois.','{A}, imite la mouette.','{A}, homme à la mer ! {B}, lance la bouée.','Silence ! Personne ne parle avant la prochaine vague.','Touchez tous du bois.','Chantez la même chanson, tous ensemble.','{A}, grimpe au mât.','Tout le monde se tient par l’épaule.','Fermez les yeux et montrez le nord. Tous pareil !'];
+function tempete(t){const s=solo(),again=()=>launch(tempete);howMany(s,'Tempête à bord','Obéissez au capitaine avant que la vague frappe. Ne touchez l’écran que si quelqu’un a raté.',names=>{
+  const VAGUES=12;let coque=3,n=0,tour=0,dernier='';t.ambiance('mer');
+  const vague=()=>{const moi=++tour;n++;let o;do o=piocher(ORDRES);while(o===dernier);dernier=o;const a=piocher(names);let b;do b=piocher(names);while(b===a);o=o.replace('{A}',a).replace('{B}',b).replace('{N}',names.length*2);
+    const sec=Math.max(5,10-n*.4);
+    ecran(s,`<p>Vague ${n} sur ${VAGUES}</p><h2 class="ordre">${esc(o)}</h2><div class="houle"><i style="animation-duration:${sec}s"></i></div><p class="coque">Coque ${'◆'.repeat(coque)}${'◇'.repeat(3-coque)}</p><button class="go alt">Raté ! Voie d’eau</button>`);
+    dire(o);let touche=false;const b2=s.querySelector('.go');
+    b2.onclick=()=>{if(touche||moi!==tour)return;touche=true;coque--;BRUIT.boum();try{navigator.vibrate&&navigator.vibrate(250)}catch(e){}s.querySelector('.coque').textContent='Coque '+'◆'.repeat(coque)+'◇'.repeat(3-coque);b2.disabled=true;A.classList.add('secousse');t.later(()=>A.classList.remove('secousse'),500);if(!coque){tour++;t.later(()=>fin(false),900)}};
+    t.later(()=>{if(moi!==tour)return;BRUIT.tonnerre();A.classList.add('eclair');t.later(()=>A.classList.remove('eclair'),450);
+      t.later(()=>{if(moi!==tour)return;if(n>=VAGUES)fin(true);else vague()},1300)},sec*1000)};
+  const fin=ok=>{tour++;const titre=ok?'Terre en vue !':'Le navire a coulé';dire(ok?'Terre en vue ! L’équipage est sauvé.':'Le navire a coulé. Tous aux canots !');
+    if(ok){BRUIT.gagne();fete('Sauvés','L’équipage')}else BRUIT.nul();
+    ecran(s,`<h2>${titre}</h2><p>${n} vague${n>1?'s':''} affrontée${n>1?'s':''}</p><button class="go">Rejouer</button><button class="go alt">Autre jeu</button>`);const [r,x]=s.querySelectorAll('.go');r.onclick=again;x.onclick=close};
+  ecran(s,`<h2>Tous à bord !</h2><p>Posez le téléphone au milieu et montez le son.</p>`);dire('Matelots, la tempête arrive. Tous à vos postes !');BRUIT.tonnerre();t.later(vague,4200)},3,8,4)}
+
+const DEBUTS=['Il était une fois un gardien de phare qui n’avait jamais vu la mer.','Un soir d’orage, quelqu’un frappa trois fois à la porte de l’auberge.','Au fond du grenier, la vieille horloge se mit à tourner à l’envers.','Le boulanger du village trouva une clé dans sa pâte.','Personne n’avait prévenu les voyageurs que le train ne s’arrêtait jamais.','Ce matin-là, tous les chats de la ville avaient disparu.'];
+const REBONDS=['Soudain, la lumière s’éteint.','Un inconnu entre, trempé jusqu’aux os.','On découvre une lettre jamais ouverte.','Un animal se met à parler.','Tout le monde doit fuir, maintenant.','Le héros ment. Pourquoi ?','Une porte apparaît là où il n’y avait qu’un mur.','Il se met à neiger en plein été.','Quelqu’un reconnaît un visage du passé.','L’objet perdu revient, mais il a changé.','Une chanson résonne au loin.','Le temps s’arrête pour tout le monde, sauf un.'];
+function veillee(t){const s=solo(),again=()=>launch(veillee);howMany(s,'La veillée','Une histoire racontée à plusieurs, au coin du feu. Le téléphone donne la parole et les rebondissements.',names=>{
+  const TOURS=names.length*2,DUREE=25;let k=0,pile=[...REBONDS],tour=0;t.ambiance('feu');const debut=piocher(DEBUTS);
+  const parole=()=>{const moi=++tour;if(k===TOURS){fin();return}const qui=names[k%names.length],r=k?pile.splice(Math.random()*pile.length|0,1)[0]:debut;if(!pile.length)pile=[...REBONDS];
+    const dern=k===TOURS-1,texte=dern?'Trouve une fin à l’histoire.':r;
+    ecran(s,`<div class="flamme"></div><p>${k?(dern?'Dernier mot':'Rebondissement'):'Le début'}</p><h2 class="ordre">${esc(texte)}</h2><p><b>${esc(qui)}</b>, à toi de raconter</p><div class="houle feu"><i style="animation-duration:${DUREE}s"></i></div><button class="go alt">Au suivant</button>`);
+    BRUIT.cloche();dire((dern?'':texte+' ')+qui+(dern?', trouve une fin à l’histoire.':', à toi.'));k++;
+    s.querySelector('.go').onclick=()=>parole();t.later(()=>{if(moi===tour)parole()},DUREE*1000)};
+  const fin=()=>{tour++;BRUIT.cloche();BRUIT.cloche(.9);dire('Et c’est ainsi que finit notre histoire.');ecran(s,`<div class="flamme"></div><h2>Fin de l’histoire</h2><p>Le feu s’endort.</p><button class="go">Une autre histoire</button><button class="go alt">Autre jeu</button>`);const [r,x]=s.querySelectorAll('.go');r.onclick=again;x.onclick=close};
+  parole()},3,10,4)}
+
+const ROLES={loup:['Loup','Chaque nuit, désigne une proie avec les autres loups.'],voyante:['Voyante','Chaque nuit, découvre le rôle d’un joueur.'],soigneur:['Guérisseur','Chaque nuit, protège un joueur, toi compris.'],villageois:['Villageois','Le jour, démasque les loups et vote.']};
+function village(t){const s=solo(),again=()=>launch(village);howMany(s,'Le village endormi','Des loups se cachent parmi les villageois. Le téléphone raconte la nuit : montez le son.',names=>{
+  const n=names.length,loups=n<8?1:n<12?2:3;
+  const roles=shuffle([...Array(loups).fill('loup'),'voyante','soigneur',...Array(n-loups-2).fill('villageois')]);
+  const vivant=names.map(()=>true);let nuit=0,calme=null;
+  const son=g=>{if(calme)calme();calme=t.ambiance(g)};
+  const vivants=f=>names.map((x,i)=>[i,x]).filter(([i])=>vivant[i]&&(!f||f(i)));
+  const narrer=(titre,texte,puis,ms=5000)=>{ecran(s,`<div class="lune"></div><h2>${titre}</h2><p class="ordre2">${texte}</p>`);dire(texte);t.later(puis,ms)};
+  /* un rôle mort est quand même appelé, pour que personne ne devine qui c'était */
+  const appel=(role,titre,texte,cibles,agir,puis)=>{const la=roles.some((r,i)=>r===role&&vivant[i]);
+    ecran(s,`<div class="lune"></div><h2>${titre}</h2><p class="ordre2">${texte}</p>${la?liste(cibles()):''}`);dire(texte);
+    const suite=()=>narrer('Chut…',titre+' : refermez les yeux.',puis,3500);
+    if(!la){t.later(suite,6000+Math.random()*4000);return}
+    surChoix(s,i=>{BRUIT.tap(260);agir(i,suite)})};
+  const nuitTombe=()=>{nuit++;son('nuit');BRUIT.loup();narrer(`Nuit ${nuit}`,'Le village s’endort. Tout le monde ferme les yeux.',loupsJouent,6000)};
+  let proie=-1,protege=-1;
+  const loupsJouent=()=>appel('loup','Les loups',loups>1?'Les loups ouvrent les yeux et désignent leur proie.':'Le loup ouvre les yeux et désigne sa proie.',()=>vivants(i=>roles[i]!=='loup'),(i,fin)=>{proie=i;fin()},voyanteJoue);
+  const voyanteJoue=()=>appel('voyante','La voyante','La voyante ouvre les yeux et choisit un joueur à découvrir.',()=>vivants(i=>roles[i]!=='voyante'),(i,fin)=>{ecran(s,`<div class="lune"></div><h2>${esc(names[i])}</h2><p>est</p><h2 class="role">${ROLES[roles[i]][0]}</h2><button class="go">J’ai vu</button>`);s.querySelector('.go').onclick=fin},soigneurJoue);
+  const soigneurJoue=()=>appel('soigneur','Le guérisseur','Le guérisseur ouvre les yeux et choisit qui protéger.',()=>vivants(),(i,fin)=>{protege=i;fin()},reveil);
+  const gagnant=()=>{const v=vivants(),l=v.filter(([i])=>roles[i]==='loup').length;return !l?'Le village':l>=v.length-l?'Les loups':null};
+  const fin=camp=>{if(calme)calme();dire(camp+(camp==='Les loups'?' ont gagné.':' a gagné.'));
+    fete('Victoire',camp);const e=ecran(s,`<h2>${camp} ${camp==='Les loups'?'gagnent':'gagne'} !</h2><div class="board8">${names.map((x,i)=>`<div><b>${esc(x)}</b><span>${ROLES[roles[i]][0]}</span></div>`).join('')}</div><button class="go">Rejouer</button><button class="go alt">Autre jeu</button>`);const [r,o]=e.querySelectorAll('.go');r.onclick=again;o.onclick=close};
+  const reveil=()=>{if(calme)calme();calme=null;BRUIT.cloche();BRUIT.cloche(.8);BRUIT.cloche(1.6);const mort=proie!==protege?proie:-1;if(mort>=0)vivant[mort]=false;
+    const texte=mort<0?'Le village se réveille. Personne n’a disparu cette nuit.':`Le village se réveille. ${names[mort]} a disparu. C’était : ${ROLES[roles[mort]][0]}.`;
+    proie=protege=-1;ecran(s,`<div class="lune soleil"></div><h2>Le jour se lève</h2><p class="ordre2">${esc(texte)}</p><button class="go">${gagnant()?'Voir le résultat':'Débattre et voter'}</button>`);dire(texte);
+    s.querySelector('.go').onclick=()=>{const g=gagnant();if(g)fin(g);else vote()}};
+  const vote=()=>{let reste=120;const moi=nuit;ecran(s,`<div class="lune soleil"></div><h2>Qui est un loup ?</h2><p>Débattez, puis touchez la personne désignée par le village.</p><div class="big chrono">2:00</div>${liste(vivants())}<button class="link">Personne cette fois</button>`);dire('Débattez, puis votez.');
+    const tic=()=>{const el=s.querySelector('.chrono');if(!el||moi!==nuit)return;reste--;el.textContent=(reste/60|0)+':'+String(reste%60).padStart(2,'0');if(reste===10)BRUIT.cloche();if(reste)t.later(tic,1000);else dire('Il est temps de voter.')};t.later(tic,1000);
+    let choisi=false;s.querySelector('.link').onclick=()=>{if(!choisi){choisi=true;nuitTombe()}};
+    surChoix(s,i=>{if(choisi)return;choisi=true;vivant[i]=false;BRUIT.boum();const texte=`${names[i]} quitte le village. C’était : ${ROLES[roles[i]][0]}.`;
+      const g=gagnant();ecran(s,`<div class="lune soleil"></div><h2>Le village a choisi</h2><p class="ordre2">${esc(texte)}</p><button class="go">${g?'Voir le résultat':'La nuit tombe'}</button>`);dire(texte);s.querySelector('.go').onclick=()=>g?fin(g):nuitTombe()})};
+  distribuer(s,names,i=>`<p>${esc(names[i])}, tu es</p><h2 class="role">${ROLES[roles[i]][0]}</h2><p>${ROLES[roles[i]][1]}</p>${roles[i]==='loup'&&loups>1?`<p>Les autres loups : <b>${names.filter((_,k)=>k!==i&&roles[k]==='loup').map(esc).join(', ')}</b></p>`:''}`,
+    ()=>{ecran(s,`<h2>Posez le téléphone au milieu</h2><p>Montez le son, puis lancez la première nuit.</p><button class="go">La nuit tombe</button>`);s.querySelector('.go').onclick=nuitTombe})},6,15,7)}
+
+const PAIRES=[['Plage','Piscine'],['Chat','Tigre'],['Café','Thé'],['Vélo','Trottinette'],['Pizza','Tarte'],['Cinéma','Théâtre'],['Montagne','Colline'],['Guitare','Violon'],['Avion','Hélicoptère'],['Neige','Givre'],['Boulanger','Pâtissier'],['Canapé','Fauteuil'],['Lune','Soleil'],['Crêpe','Gaufre'],['Château','Palais'],['Requin','Dauphin'],['Fourchette','Cuillère'],['Mariage','Anniversaire']];
+function infiltre(t){const s=solo(),again=()=>launch(infiltre);howMany(s,'L’infiltré','Chacun a un mot secret. Un seul joueur en a un autre, sans le savoir.',names=>{
+  const paire=shuffle([...piocher(PAIRES)]),qui=Math.random()*names.length|0,vivant=names.map(()=>true);let manche=0;
+  const vivants=()=>names.map((x,i)=>[i,x]).filter(([i])=>vivant[i]);
+  const parler=()=>{manche++;const ordre=shuffle(vivants());let k=0,tour=0;
+    const suivant=()=>{const moi=++tour;if(k===ordre.length){vote();return}const [,nom]=ordre[k++];
+      ecran(s,`<p>Tour ${manche} · dites un seul indice</p><h2>${esc(nom)}</h2><div class="houle"><i style="animation-duration:20s"></i></div><button class="go">C’est dit</button>`);BRUIT.cloche();dire(nom+', ton indice.');
+      s.querySelector('.go').onclick=suivant;t.later(()=>{if(moi===tour)suivant()},20000)};suivant()};
+  const fin=ok=>{const camp=ok?'Les autres':names[qui];dire(ok?'L’infiltré est démasqué.':'L’infiltré a gagné.');fete('Victoire',camp);
+    ecran(s,`<h2>${ok?'Démasqué !':esc(names[qui])+' gagne !'}</h2><p>L’infiltré était <b>${esc(names[qui])}</b>.</p><p>Le mot : <b>${paire[0]}</b><br>Le sien : <b>${paire[1]}</b></p><button class="go">Rejouer</button><button class="go alt">Autre jeu</button>`);const [r,o]=s.querySelectorAll('.go');r.onclick=again;o.onclick=close};
+  const vote=()=>{ecran(s,`<h2>Qui est l’infiltré ?</h2><p>Comptez jusqu’à trois, pointez du doigt, puis touchez le plus désigné.</p>${liste(vivants())}`);BRUIT.go();dire('Un, deux, trois, pointez !');let choisi=false;
+    surChoix(s,i=>{if(choisi)return;choisi=true;if(i===qui){BRUIT.gagne();fin(true);return}BRUIT.rate();vivant[i]=false;if(vivants().length<=2){fin(false);return}
+      ecran(s,`<h2>${esc(names[i])} n’était pas l’infiltré</h2><p>L’infiltré est toujours là.</p><button class="go">Nouveau tour</button>`);dire(names[i]+' n’était pas l’infiltré.');s.querySelector('.go').onclick=parler})};
+  distribuer(s,names,i=>`<p>${esc(names[i])}, ton mot est</p><h2 class="role">${paire[i===qui?1:0]}</h2><p>Ne le dis pas.</p>`,parler)},4,10,5)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(A.classList.contains('on'))close();else if($('veil').classList.contains('on'))shut()}});
 if(DEMANDE_INSTALL)$('splash').remove();else{$('splash').onclick=()=>$('splash').remove();setTimeout(()=>{const s=$('splash');if(s)s.remove()},1900);}
 load();
