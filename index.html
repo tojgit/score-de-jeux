@@ -1061,7 +1061,7 @@ let assis=new Set();
 function setupView(){
   const st=UI.setup,G=GAMES[st.game],o=st.opts,p=parPaires(st),max=st.tour?(p?16:8):G.max,n=st.sel.length;
   const seats=st.sel.map((id,i)=>{const q=player(id);if(!q)return '';const a=Math.PI/2+i*2*Math.PI/n,neuf=!assis.has(id);
-    return `<button class="seat${st.swap===i?' sel':''}${neuf?' neuf':''}" data-act="seat" data-i="${i}" style="--c:${esc(q.color)};left:${50+40*Math.cos(a)}%;top:${50+40*Math.sin(a)}%;color:${clair(q.color)?'#1d3557':'#fffaf0'}">${esc(initial(q.name))}<span>${esc(q.name)}</span></button>`}).join('');
+    return `<button class="seat${st.swap===i?' sel':''}${neuf?' neuf':''}" data-act="seat" data-i="${i}" data-id="${esc(id)}" style="--c:${esc(q.color)};left:${50+40*Math.cos(a)}%;top:${50+40*Math.sin(a)}%;color:${clair(q.color)?'#1d3557':'#fffaf0'}">${esc(initial(q.name))}<span>${esc(q.name)}</span></button>`}).join('');
   assis=new Set(st.sel);
   const reste=DB.players.filter(q=>!st.sel.includes(q.id));
   const felt=!st.tour&&p&&pret(st)?Array.from({length:n/2},(_,t)=>[st.sel[t],st.sel[t+n/2]].map(id=>esc(player(id).name)).join(' &amp; ')).join(' contre '):esc(G.name);
@@ -1087,6 +1087,16 @@ function setupView(){
 }
 /* rester appuyé sur un joueur pour le changer de place : celui qu'il survole prend la sienne */
 let assise=null;
+/* après un échange, chacun glisse le long de la table jusqu'à sa nouvelle place */
+function glisserSieges(maj){
+  if(calm()){maj();return}
+  const releve=()=>new Map([...document.querySelectorAll('#table .seat')].map(s=>[s.dataset.id,{s,x:parseFloat(s.style.left)-50,y:parseFloat(s.style.top)-50}]));
+  const avant=releve();maj();
+  for(const [id,{s,x,y}] of releve()){const a=avant.get(id);if(!a||Math.hypot(a.x-x,a.y-y)<1)continue;
+    const a0=Math.atan2(a.y,a.x);let d=Math.atan2(y,x)-a0;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(Math.abs(d)-Math.PI)<.01)d=Math.PI;
+    const ecart=d>0?8:-11;
+    s.animate(Array.from({length:13},(_,k)=>{const u=k/12,q=a0+d*u,r=40+ecart*Math.sin(Math.PI*u);return {left:50+r*Math.cos(q)+'%',top:50+r*Math.sin(q)+'%',scale:1+.18*Math.sin(Math.PI*u),zIndex:5}}),{duration:700,easing:'cubic-bezier(.45,.05,.3,1)'})}
+}
 const placeSiege=(el,i,n)=>{const a=Math.PI/2+i*2*Math.PI/n;el.style.left=50+40*Math.cos(a)+'%';el.style.top=50+40*Math.sin(a)+'%'};
 $app.addEventListener('pointerdown',e=>{
   const s=e.target.closest('#table .seat');if(!s||e.button||assise||dealing)return;
@@ -1110,7 +1120,7 @@ function prendreSiege(s,pid){
     if(ev.type==='pointercancel'){j=i;els.forEach((el,k)=>{if(el!==s)placeSiege(el,k,n)})}
     noClick=Date.now()+400;s.classList.remove('porte');placeSiege(s,j,n);
     setTimeout(()=>{assise=null;const st=UI.setup;if(!st||!s.isConnected)return;
-      if(j!==i){[st.sel[i],st.sel[j]]=[st.sel[j],st.sel[i]];st.swap=null}render()},calm()?0:280)};
+      if(j!==i){[st.sel[i],st.sel[j]]=[st.sel[j],st.sel[i]];st.swap=null}render()},calm()?0:480)};
   addEventListener('pointermove',bouge);addEventListener('pointerup',pose);addEventListener('pointercancel',pose);
 }
 let dealing=false;
@@ -1856,7 +1866,7 @@ $app.addEventListener('click',e=>{
     case 'theme':choisirTheme(el.dataset.k);break;
     case 'portes':UI.porte=null;render();break;
     case 'arcade':launch(JEUX[el.dataset.i][3]);break;
-    case 'seat':{if(Date.now()<noClick)break;const s=UI.setup.sel,i=Number(el.dataset.i),w=UI.setup.swap;if(w===null)UI.setup.swap=i;else{if(w===i)s.splice(i,1);else [s[i],s[w]]=[s[w],s[i]];UI.setup.swap=null;}render();break;}
+    case 'seat':{if(Date.now()<noClick)break;const s=UI.setup.sel,i=Number(el.dataset.i),w=UI.setup.swap;if(w===null)UI.setup.swap=i;else{if(w===i)s.splice(i,1);else [s[i],s[w]]=[s[w],s[i]];UI.setup.swap=null;}glisserSieges(render);break;}
     case 'tournoi':UI.screen='tournoi';render();break;
     case 'duel':jouerMatch(Number(el.dataset.r),Number(el.dataset.i));break;
     case 'findtour':if(arm('findtour')){if(DB.current&&DB.current.tour)DB.current=null;DB.tournoi=null;save();UI.screen=null;render();}break;
@@ -1865,7 +1875,7 @@ $app.addEventListener('click',e=>{
     case 'bas':UI.setup.opts.bas=!UI.setup.opts.bas;render();break;
     case 'equipes':UI.setup.opts.equipes=!UI.setup.opts.equipes;render();break;
     case 'pick':{const id=el.dataset.id,s=UI.setup.sel;if(!s.includes(id))s.push(id);UI.setup.swap=null;render();break;}
-    case 'shuffle':shuffle(UI.setup.sel);UI.setup.swap=null;render();break;
+    case 'shuffle':shuffle(UI.setup.sel);UI.setup.swap=null;glisserSieges(render);break;
     case 'quickadd':{const inp=document.getElementById('qa-name');const p=addPlayer(inp.value);if(p){const G=GAMES[UI.setup.game];if(UI.setup.sel.length<(UI.setup.tour?16:G.max))UI.setup.sel.push(p.id);inp.value='';render();}break;}
     case 'start':lancer();break;
     case 'resume':UI.screen='game';render();break;
