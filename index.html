@@ -622,11 +622,11 @@ body{padding-bottom:0}
 .accbtn::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);background:var(--muted)}
 .accbtn.on::after{background:#2e9e6e}
 .top .brand{min-width:0}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:14px;background:var(--soft);font-weight:800;border:2px solid transparent}
-.themes button[aria-pressed="true"]{border-color:var(--red);background:var(--surface)}
-.themes .ap{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px var(--ochre)}
-.themes .light{background:#f2e6cd}.themes .dark{background:#14100d}.themes .auto{background:linear-gradient(135deg,#f2e6cd 50%,#14100d 50%)}
+.themerow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;padding-bottom:10px}.themerow .sec{margin:0}
+.themes{display:flex;gap:2px;padding:3px;border-radius:99px;background:var(--soft)}
+.themes button{padding:7px 12px;border-radius:99px;font-size:14px;font-weight:800;border:0}
+.themes button[aria-pressed="true"]{background:var(--red);color:var(--on)}
+.box.sortante{position:fixed;margin:0;z-index:1;pointer-events:none}
 .main{overflow-x:hidden}
 </style>
 </head>
@@ -890,7 +890,7 @@ function appliquerTheme(t){
   document.documentElement.style.colorScheme=t==='auto'?'':t;
 }
 function choisirTheme(t){UI.theme=t;try{localStorage.setItem(THEME_CLE,t)}catch(e){}appliquerTheme(t);render()}
-function themeCard(){const t=theme();return `<section class="card stack"><h2 class="sec">Thème</h2><div class="themes" role="group" aria-label="Thème">${[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([k,l])=>`<button data-act="theme" data-k="${k}" aria-pressed="${t===k}"><i class="ap ${k}"></i>${l}</button>`).join('')}</div><p class="muted small">Auto suit le réglage du téléphone.</p></section>`}
+function themeCard(){const t=theme();return `<section class="card themerow"><h2 class="sec">Thème</h2><div class="themes" role="group" aria-label="Thème">${[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([k,l])=>`<button data-act="theme" data-k="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div></section>`}
 appliquerTheme(theme());
 /* ---------- Transition entre les pages ---------- */
 let glisse=null;
@@ -947,6 +947,21 @@ function boite(g){const b=document.createElement('button');b.className='box';b.d
     const stop=ev=>{if(ev.type==='pointermove'&&Math.hypot(ev.clientX-x,ev.clientY-y)<8)return;clearTimeout(t);['pointermove','pointerup','pointercancel'].forEach(k=>removeEventListener(k,stop))};
     ['pointermove','pointerup','pointercancel'].forEach(k=>addEventListener(k,stop))};
   return b}
+/* les boîtes partent, glissent à leur nouvelle place ou reviennent */
+function animerEtageres(maj){
+  if(calm()){maj();return}
+  document.querySelectorAll('.box.sortante').forEach(e=>e.remove());
+  const releve=()=>new Map([...document.querySelectorAll('#s1 .rack .box')].map(b=>[b.dataset.n,{b,r:b.getBoundingClientRect()}]));
+  const avant=releve();maj();const apres=releve(),m=$app.querySelector('.main').getBoundingClientRect();
+  const visible=r=>r.bottom>m.top&&r.top<m.bottom,cote=r=>r.left+r.width/2<m.left+m.width/2-1?-1:1;
+  let i=0,j=0;
+  for(const [n,{b,r}] of avant){if(apres.has(n)||r.top<m.top||r.bottom>m.bottom)continue;
+    const g=b.cloneNode(true),s=j%2?1:-1;g.classList.add('sortante');g.classList.remove('land');Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',transform:'none'});document.body.append(g);
+    g.animate([{opacity:1,translate:'0 0',rotate:'0deg'},{opacity:0,translate:`${s*70}px 0`,rotate:`${s*4}deg`}],{duration:260,delay:Math.min(j++,6)*18,easing:'cubic-bezier(.45,0,.8,.5)',fill:'both'}).finished.then(()=>g.remove())}
+  for(const [n,{b,r}] of apres){if(!visible(r))continue;const a=avant.get(n);
+    if(a){const dx=a.r.left-r.left,dy=a.r.top-r.top;if(dx||dy)b.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:380,easing:'cubic-bezier(.25,.8,.25,1)'})}
+    else{const s=i%2?1:-1;b.animate([{opacity:0,translate:`${s*60}px 0`,rotate:`${s*3}deg`},{opacity:1,translate:`${-s*4}px 0`,rotate:`${-s*.4}deg`,offset:.75},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:380,delay:90+Math.min(i++,8)*35,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'})}}
+}
 function shelf(){
   if(!$('boxes'))return;
   $('tags').innerHTML=['Tous',...new Set(BOITES.map(g=>g.t))].map(t=>`<button class="tag" data-act="filtre" data-k="${t}" aria-pressed="${t===UI.filtre}">${t}</button>`).join('');
@@ -959,7 +974,7 @@ function shelf(){
   $('g-vide').hidden=!!($('favs').children.length+rest.length);$('draw').disabled=!$('g-vide').hidden;
 }
 function branchLudo(){
-  slider($('nb'),n=>{players=n;shelf()});
+  slider($('nb'),n=>{if(n===players){shelf();return}players=n;animerEtageres(shelf)});
   $('g-search').oninput=e=>{UI.recherche=e.target.value;shelf()};
   $('draw').onclick=()=>{const all=[...document.querySelectorAll('#s1 .box')],b=all[Math.random()*all.length|0];if(!b)return;b.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>pull(b,BK[b.dataset.n]),650)};
   document.querySelectorAll('[data-sort]').forEach(s=>s.onclick=()=>{const fam=s.dataset.sort==='fam';DB.settings.ordre=ordre().sort((a,b)=>(fam?BK[a].t.localeCompare(BK[b].t,'fr'):0)||BK[a].n.localeCompare(BK[b].n,'fr'));save();shelf();$('haut').scrollIntoView({behavior:'smooth',block:'nearest'})});
@@ -1790,7 +1805,7 @@ $app.addEventListener('click',e=>{
   switch(a){
     case 'tab':if(UI.tab===el.dataset.k)UI.porte=null;UI.tab=el.dataset.k;UI.addOpen=false;if(UI.tab==='reglages'){const avant=UI.persisted;checkPersist(false).then(()=>{if(UI.persisted!==avant)render()})}render();break;
     case 'persist':checkPersist(true).then(()=>{toast(UI.persisted?'Données protégées':'Le navigateur a refusé, ajoutez l’appli à l’écran d’accueil');render();});break;
-    case 'filtre':UI.filtre=el.dataset.k;render();break;
+    case 'filtre':UI.filtre=el.dataset.k;if($('boxes'))animerEtageres(render);else render();break;
     case 'regles':ouvrirRegles(el.dataset.k);break;
     case 'hjeu':UI.histJeu=el.dataset.k;render();break;
     case 'jjeu':UI.joueurJeu=el.dataset.k;UI.joueurMax=10;render();break;
