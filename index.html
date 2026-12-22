@@ -618,6 +618,8 @@ body{padding-bottom:0}
 .tabs::after{height:calc(env(safe-area-inset-bottom,0px) + 26px);border-radius:0;background:linear-gradient(transparent 40%,#3a1c10 92%),repeating-linear-gradient(92deg,rgba(0,0,0,.14) 0 2px,transparent 2px 13px),linear-gradient(var(--wood),var(--wood2));box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
 #app>.go:last-child,#app>.main:last-child{margin-bottom:10px}
 @media (min-width:700px) and (min-height:500px){.tabs{max-width:none;margin-inline:calc(50% - 50vw);width:100vw;padding-inline:max(22px,calc(50vw - 320px))}}
+/* la page défile jusqu'en bas, derrière les tuiles des onglets */
+.main+.tabs{z-index:5;pointer-events:none}.main+.tabs .tab{pointer-events:auto}
 .accbtn{position:relative;margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:1.5px dashed var(--muted);color:var(--fg);font:900 16px var(--f-display)}
 .accbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .accbtn.on{background:var(--red);color:var(--on);border:2px solid var(--ochre);box-shadow:0 0 0 3px color-mix(in srgb,var(--ochre) 22%,transparent)}
@@ -687,7 +689,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.3';
+const APP_VERSION='3.4';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -1405,12 +1407,18 @@ function render(){
   }
   $app.innerHTML=h;
   if($app.querySelector('.tabs'))UI.posee=UI.tab;
-  const nouveau=$app.querySelector('.main');if(nouveau&&memeVue)nouveau.scrollTop=defil;
+  const nouveau=$app.querySelector('.main');poserOnglets();if(nouveau&&memeVue)nouveau.scrollTop=defil;
   if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}filtrer(el);}}
   if($('boxes'))branchLudo();
   glisser();
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.pion').forEach(p=>p.style.left=p.dataset.to+'%')));
 }
+function poserOnglets(){
+  const t=$app.querySelector('.main+.tabs');if(!t)return;
+  const m=t.previousElementSibling,h=t.offsetHeight;
+  t.style.marginTop=-(h+10)+'px';m.style.paddingBottom=m.style.scrollPaddingBottom=h+10+'px';
+}
+addEventListener('resize',poserOnglets);
 function filtrer(el){
   const q=sansAccent(el.value.trim());
   const cible={'p-search':'#plist .prow','s-search':'#slist .who','h-search':'#hlist .mrow'}[el.id];
