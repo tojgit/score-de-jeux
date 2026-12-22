@@ -622,6 +622,12 @@ body{padding-bottom:0}
 .accbtn::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);background:var(--muted)}
 .accbtn.on::after{background:#2e9e6e}
 .top .brand{min-width:0}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:14px;background:var(--soft);font-weight:800;border:2px solid transparent}
+.themes button[aria-pressed="true"]{border-color:var(--red);background:var(--surface)}
+.themes .ap{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px var(--ochre)}
+.themes .light{background:#f2e6cd}.themes .dark{background:#14100d}.themes .auto{background:linear-gradient(135deg,#f2e6cd 50%,#14100d 50%)}
+.main{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -679,7 +685,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.1';
+const APP_VERSION='3.2';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -873,6 +879,26 @@ function ouvrirRegles(k){
 }
 /* ---------- Ludothèque : portes, étagères, boîtes ---------- */
 const $=id=>document.getElementById(id);
+/* ---------- Thème : Auto (suit le téléphone), Clair ou Sombre ---------- */
+const THEME_CLE='scores-theme';
+const theme=()=>{try{const t=localStorage.getItem(THEME_CLE);return t==='light'||t==='dark'?t:'auto'}catch(e){return UI.theme||'auto'}};
+function appliquerTheme(t){
+  for(const f of document.styleSheets){let r;try{r=f.cssRules}catch(e){continue}
+    for(const x of r){if(!x.media)continue;if(x.sombre===undefined)x.sombre=/prefers-color-scheme:\s*dark/.test(x.media.mediaText);if(x.sombre)x.media.mediaText=t==='auto'?'(prefers-color-scheme: dark)':t==='dark'?'all':'not all'}}
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>m.content=t==='dark'?'#14100d':t==='light'?'#f2e6cd':i?'#14100d':'#f2e6cd');
+  document.querySelector('meta[name="color-scheme"]').content=t==='auto'?'light dark':t;
+  document.documentElement.style.colorScheme=t==='auto'?'':t;
+}
+function choisirTheme(t){UI.theme=t;try{localStorage.setItem(THEME_CLE,t)}catch(e){}appliquerTheme(t);render()}
+function themeCard(){const t=theme();return `<section class="card stack"><h2 class="sec">Thème</h2><div class="themes" role="group" aria-label="Thème">${[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([k,l])=>`<button data-act="theme" data-k="${k}" aria-pressed="${t===k}"><i class="ap ${k}"></i>${l}</button>`).join('')}</div><p class="muted small">Auto suit le réglage du téléphone.</p></section>`}
+appliquerTheme(theme());
+/* ---------- Transition entre les pages ---------- */
+let glisse=null;
+const RANG={jouer:0,joueurs:1,historique:2,reglages:3};
+function position(){const prof={setup:3,tournoi:3,game:4,player:2,match:2}[UI.screen]||(UI.tab==='jouer'&&UI.porte?1:0);return {prof,rang:RANG[UI.tab]||0}}
+function sensDe(a,b){if(a.prof!==b.prof)return b.prof>a.prof?1:-1;return b.rang<a.rang?-1:1}
+function glisser(){if(!glisse||calm())return;const passe=performance.now()-glisse.t0;if(passe>300)return;
+  $app.querySelectorAll('.main,.top .brand').forEach(el=>el.animate([{opacity:0,transform:`translateX(${glisse.sens*34}px)`},{opacity:1,transform:'none'}],{duration:300,delay:-passe,easing:'cubic-bezier(.2,.7,.2,1)'}))}
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stripes=(c,a)=>`repeating-linear-gradient(${a}deg,${c} 0 5px,transparent 5px 11px)`;
 const dots=c=>`radial-gradient(circle,${c} 4px,transparent 5px) 0 0/15px 15px`;
@@ -1310,6 +1336,7 @@ function settingsView(){
     <div><span class="opt-label">Votre code</span><p style="font:900 1.6rem/1.2 var(--f-display);letter-spacing:.08em">${esc(UI.monCode||'…')}</p><p class="muted small">Donnez ce code à un ami pour qu’il vous ajoute.</p></div>
     ${(UI.liens||[]).length?(UI.liens||[]).map(l=>`<div class="row2"><span class="grow small">${esc(l.label)}</span><button class="btn sm" data-act="delier" data-id="${esc(l.uid)}">Retirer</button></div>`).join(''):'<p class="muted small">Aucun ami pour l’instant.</p>'}
   </section>`:''}
+  ${themeCard()}
   <section class="card stack"><h2 class="sec">Stockage</h2>
     <p class="small">${UI.persisted===true?'<b class="win">Protégé</b> : le navigateur ne videra pas les données de l’appli.':UI.persisted===false?'<b style="color:var(--ochre)">Non protégé</b> : le navigateur peut effacer les données s’il manque de place (surtout sur iPhone si l’appli n’est pas ouverte pendant des semaines).':'Le navigateur ne permet pas de vérifier la protection des données.'}</p>
     ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoutez l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
@@ -1342,10 +1369,11 @@ function confettis(){
 }
 // Vue affichée : on garde la position de défilement tant qu'on reste sur la même vue
 const vueCle=()=>[UI.screen||'',UI.porte||'',UI.tab,UI.playerId||'',UI.matchId||'',UI.setup?UI.setup.game:''].join('|');
-let derniereVue=null;
+let derniereVue=null,dernierePos=null;
 function render(){
   const ae=document.activeElement,keep=ae&&ae.id&&ae.tagName==='INPUT'?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
-  const ancien=$app.querySelector('.main'),defil=ancien?ancien.scrollTop:0,cle=vueCle(),memeVue=cle===derniereVue;derniereVue=cle;
+  const ancien=$app.querySelector('.main'),defil=ancien?ancien.scrollTop:0,cle=vueCle(),memeVue=cle===derniereVue;
+  const pos=position();if(!memeVue&&derniereVue!==null)glisse={t0:performance.now(),sens:sensDe(dernierePos,pos)};derniereVue=cle;dernierePos=pos;
   let h='';
   if(UI.screen==='game'&&DB.current)h=gameView();
   else if(UI.screen==='tournoi'&&DB.tournoi)h=tournoiView();
@@ -1363,6 +1391,7 @@ function render(){
   const nouveau=$app.querySelector('.main');if(nouveau&&memeVue)nouveau.scrollTop=defil;
   if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}filtrer(el);}}
   if($('boxes'))branchLudo();
+  glisser();
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.pion').forEach(p=>p.style.left=p.dataset.to+'%')));
 }
 function filtrer(el){
@@ -1768,6 +1797,7 @@ $app.addEventListener('click',e=>{
     case 'jplus':UI.joueurMax=(UI.joueurMax||10)+20;render();break;
     case 'home':UI.screen=null;render();break;
     case 'compte':UI.screen=null;UI.porte=null;UI.tab='reglages';UI.addOpen=false;render();{const m=$app.querySelector('.main');if(m)m.scrollTop=0;}break;
+    case 'theme':choisirTheme(el.dataset.k);break;
     case 'portes':UI.porte=null;render();break;
     case 'arcade':launch(JEUX[el.dataset.i][3]);break;
     case 'seat':{const s=UI.setup.sel,i=Number(el.dataset.i),w=UI.setup.swap;if(w===null)UI.setup.swap=i;else{if(w===i)s.splice(i,1);else [s[i],s[w]]=[s[w],s[i]];UI.setup.swap=null;}render();break;}
