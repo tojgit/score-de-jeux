@@ -1,0 +1,3 @@
+Voix des jeux de groupe, générées avec Qwen3-TTS (Apache 2.0), voix inventées à partir d’une description.
+conteur : village · conteuse : veillée · maitre : tempête et infiltré · p/ : prénoms.
+Scripts : project-files/score-de-jeux/voix (vd.py, gen.py).

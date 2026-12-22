@@ -1,7 +1,8 @@
 // Service worker : l'appli fonctionne hors ligne après la première visite.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous (scores-v2, v3...),
 // sinon les téléphones gardent l'ancienne version en cache.
-const CACHE = 'scores-v27';
+const CACHE = 'scores-v28';
+const VOIX = 'scores-voix-1'; // voix enregistrées : gardées d'une version à l'autre (changer si un fichier change)
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png'];
 
@@ -14,7 +15,7 @@ self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skip
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VOIX).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -28,6 +29,10 @@ self.addEventListener('fetch', e => {
   const same = url.origin === self.location.origin;
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!same && !fonts) return; // Supabase et autres : jamais mis en cache
+  if (same && url.pathname.includes('/voix/')) {
+    e.respondWith(caches.open(VOIX).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; })));
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: same }) || (req.mode === 'navigate' ? await cache.match('./index.html') : undefined);
