@@ -618,9 +618,9 @@ body{padding-bottom:0}
 @media (min-width:700px) and (min-height:500px){.tabs{max-width:none;margin-inline:calc(50% - 50vw);width:100vw;padding-inline:max(22px,calc(50vw - 320px))}}
 .accbtn{position:relative;margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:1.5px dashed var(--muted);color:var(--fg);font:900 16px var(--f-display)}
 .accbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.accbtn.on{border:2px solid #ef4f3b;box-shadow:0 0 0 3px color-mix(in srgb,#ef4f3b 18%,transparent)}
+.accbtn.on{background:var(--red);color:var(--on);border:2px solid var(--ochre);box-shadow:0 0 0 3px color-mix(in srgb,var(--ochre) 22%,transparent)}
 .accbtn::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);background:var(--muted)}
-.accbtn.on::after{background:#2fb380}
+.accbtn.on::after{background:var(--green)}
 .top .brand{min-width:0}
 </style>
 </head>
