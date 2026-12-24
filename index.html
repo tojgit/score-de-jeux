@@ -13,7 +13,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Score de jeux</title>
+<title>Score de jeux : compteur de points en ligne pour Tarot, Belote, Skyjo</title>
+<meta name="description" content="Feuille de score gratuite pour 35 jeux : Tarot, Belote, Coinche, Skyjo, Yams, Rami, Mölkky… Totaux automatiques, règles résumées, sans publicité, même hors connexion.">
+<link rel="canonical" href="https://scores.tiroirdeshabitudes.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Score de jeux"><meta property="og:title" content="Score de jeux : compteur de points en ligne pour Tarot, Belote, Skyjo"><meta property="og:description" content="Feuille de score gratuite pour 35 jeux : Tarot, Belote, Coinche, Skyjo, Yams, Rami, Mölkky… Totaux automatiques, règles résumées, sans publicité, même hors connexion."><meta property="og:url" content="https://scores.tiroirdeshabitudes.com/"><meta property="og:image" content="https://tiroirdeshabitudes.com/applis/og/score-de-jeux.png"><meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Score de jeux", "alternateName": "Score de jeux, Tiroir des Habitudes", "url": "https://scores.tiroirdeshabitudes.com/", "inLanguage": "fr", "description": "Feuille de score gratuite pour 35 jeux : Tarot, Belote, Coinche, Skyjo, Yams, Rami, Mölkky… Totaux automatiques, règles résumées, sans publicité, même hors connexion."}</script>
 <style>
 /* Polices hébergées avec l'appli (licence OFL, voir fonts/) */
 @font-face{font-family:Caveat;font-weight:600 700;font-display:swap;src:url(fonts/caveat-latin.woff2) format("woff2")}
@@ -671,10 +676,20 @@ body{padding-bottom:0}
 .bilan div{display:flex;justify-content:space-between;gap:10px}.bilan div b{font-variant-numeric:tabular-nums}
 .sheet details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}.sheet details summary::after{content:"▾";margin-left:auto}.sheet details[open] summary::after{content:"▴"}
 </style>
+<!-- Texte lu par les moteurs de recherche et affiché si JavaScript est coupé ; l’appli le remplace au démarrage -->
+<style>.presentation{box-sizing:border-box;max-width:min(640px,calc(100vw - 32px));margin:0 auto;padding:16px;line-height:1.55;overflow:auto}.presentation :is(h1,h2,p,ul){margin:0 0 12px}.avec-js .presentation{display:none}html:not(.avec-js) #splash{display:none}</style>
+<script>document.documentElement.classList.add('avec-js')</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><svg class="biglogo" aria-hidden="true" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#8e1f2b"/><g stroke="#fdf6e3" stroke-width="9" stroke-linecap="round"><path d="M34 33l-2 54M51 32v55M68 33l1 54M85 32l2 55"/></g><path d="M18 76L103 42" stroke="#ffd35c" stroke-width="10" stroke-linecap="round"/></svg></div>
-<div id="app"></div>
+<div id="app"><main class="presentation">
+<h1>Score de jeux, la feuille de score gratuite</h1>
+<p>Choisissez le jeu, ajoutez les joueurs et notez les points : l’appli fait les totaux, rappelle les règles et annonce le gagnant. Sans publicité, sans compte obligatoire, même hors connexion.</p>
+<h2>35 jeux prêts à compter</h2>
+<ul><li>Cartes : Tarot, Belote, Coinche, Skyjo, Uno, Rami, 6 qui prend !, Président, Papayoo, Dutch, Dame de pique, Wizard, Barbu, Mille Bornes, Flip 7, Golf</li><li>Dés : Yams</li><li>Plateau : Scrabble, Rummikub, Triominos, Qwirkle, Dominos, Catan, Splendor, Les Aventuriers du Rail, Kingdomino</li><li>Ambiance : Time’s Up, Pictionary, Dobble, quiz et blind test</li><li>Extérieur : Mölkky, Pétanque, Palet, Cornhole</li><li>Score libre, pour tous les autres jeux</li></ul>
+<p>L’appli a besoin de JavaScript pour compter les points.</p>
+<p><a href="https://tiroirdeshabitudes.com/applis/score-de-jeux/">Présentation de l’appli Score de jeux</a> · <a href="https://tiroirdeshabitudes.com/carnet/regles-tarot/">Règles du Tarot</a> · <a href="https://tiroirdeshabitudes.com/">Tiroir des Habitudes</a></p>
+</main></div>
 <div class="veil" id="veil" role="dialog" aria-modal="true"></div>
 <div id="tmode"></div>
 <div id="arena"></div>
@@ -727,7 +742,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.11';
+const APP_VERSION='3.12';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -915,11 +930,14 @@ const REGLES={
   palet:["Lance tes palets au plus près du maître, le petit palet posé sur la planche.","À la fin de la mène, l’équipe la mieux placée marque un point par palet plus proche que le meilleur adverse.","Un palet tombé de la planche ne compte pas.","Partie en 12 points."],
   cornhole:["Lance tes sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."]
 };
-const ARTICLE_JEU={tarot:'https://tiroirdeshabitudes.com/carnet/regles-tarot/'};
+// Règles détaillées dans le Carnet : [adresse, date de publication]. Le lien n'apparaît qu'une fois l'article en ligne.
+const ARTICLES_JEUX={tarot:['regles-tarot','2026-12-14'],belote:['compter-points-belote','2027-01-11'],skyjo:['regles-skyjo','2027-01-18'],yams:['regles-yams','2027-02-08'],coinche:['regles-coinche','2027-02-15'],uno:['regles-uno','2027-03-01'],rami:['regles-rami','2027-03-15'],sixqp:['regles-6-qui-prend','2027-03-29'],molkky:['regles-molkky','2027-04-05']};
+// Publication vers 6 h du matin : on attend midi pour ne jamais ouvrir une page absente
+const articleJeu=k=>{const a=ARTICLES_JEUX[k];return a&&Date.now()>=new Date(a[1]+'T12:00:00').getTime()?`https://tiroirdeshabitudes.com/carnet/${a[0]}/`:null};
 function reglesHtml(k){const r=REGLES[k]||[];return `<ul class="regles">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
 function ouvrirRegles(k){
   const G=GAMES[k];if(!G)return;
-  const f=ouvrirFond(`<h2>${esc(G.name)}</h2>${reglesHtml(k)}<p class="muted small">Règles résumées. Les variantes sont nombreuses : l’objectif et le comptage restent libres.</p>${ARTICLE_JEU[k]?`<a class="btn block" href="${ARTICLE_JEU[k]}" target="_blank" rel="noopener">Règles détaillées dans le Carnet</a>`:''}<button class="btn block" data-r="fermer">Fermer</button>`,'Règles de '+G.name,'regles');
+  const f=ouvrirFond(`<h2>${esc(G.name)}</h2>${reglesHtml(k)}<p class="muted small">Règles résumées. Les variantes sont nombreuses : l’objectif et le comptage restent libres.</p>${articleJeu(k)?`<a class="btn block" href="${articleJeu(k)}" target="_blank" rel="noopener">Règles détaillées dans le Carnet</a>`:''}<button class="btn block" data-r="fermer">Fermer</button>`,'Règles de '+G.name,'regles');
   f.addEventListener('click',ev=>{if(ev.target.closest('[data-r]'))fermerFond(f);});
 }
 /* ---------- Ludothèque : portes, étagères, boîtes ---------- */
@@ -1449,7 +1467,7 @@ function settingsView(){
   </section>
   ${estInstallee()?'':`<section class="card stack"><h2 class="sec">Installer l’appli</h2><p class="muted small">Ajoute l’appli à l’écran d’accueil : elle s’ouvre comme une application et marche hors connexion.</p><button class="btn green block" data-act="installer">Installer l’appli</button></section>`}
   <a class="card prow" href="https://tiroirdeshabitudes.com/carnet/?appli=scores" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><b>Le Carnet</b><span class="pmeta" style="display:block">Règles détaillées et idées de jeux</span></span><span aria-hidden="true">›</span></a>
-  ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION}</p>`;
+  ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION} · <a href="https://tiroirdeshabitudes.com/applis/score-de-jeux/" target="_blank" rel="noopener" style="color:inherit">Présentation de l’appli</a></p>`;
 }
 let audio=null;
 addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}},{capture:true});
