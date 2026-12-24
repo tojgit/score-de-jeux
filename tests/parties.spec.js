@@ -187,3 +187,34 @@ test('supprimer son compte prévient pour les autres applis et garde les parties
   const [supprime, joueurs] = await page.evaluate(() => [JSON.parse(localStorage.getItem('faux-sb')).supprime, DB.players.length]);
   expect([supprime, joueurs]).toEqual([true, 1]);
 });
+
+// Suit les effets d'appui : on note chaque animation lancée, avec l'élément et ce qu'elle change
+const suivreAppuis = page => page.evaluate(() => {
+  window.appuis = [];
+  const d = Element.prototype.animate;
+  Element.prototype.animate = function (k, o) { window.appuis.push({ el: this, act: this.dataset.act, n: k.length, k }); return d.call(this, k, o); };
+});
+const milieu = async l => { const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+
+test('un bouton s’enfonce, puis rebondit même si l’écran est redessiné', async ({ page }) => {
+  await expect(page.locator('#splash')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await suivreAppuis(page);
+  const onglet = page.locator('[data-act=tab]').nth(1);
+  await page.mouse.move(...(await milieu(onglet)));
+  await page.mouse.down();
+  await expect.poll(() => onglet.evaluate(e => Number(getComputedStyle(e).scale))).toBeLessThan(0.95);
+  await page.mouse.up();
+  expect(await page.evaluate(() => { const a = window.appuis.filter(x => x.act === 'tab').pop(); return [a.n, a.el.isConnected]; })).toEqual([3, true]);
+  await expect.poll(() => onglet.evaluate(e => e.getAnimations().filter(a => !a.animationName).length)).toBe(0);
+});
+
+test('faire défiler relâche l’appui sans rebond', async ({ page }) => {
+  await suivreAppuis(page);
+  const onglet = page.locator('[data-act=tab]').nth(1), [x, y] = await milieu(onglet);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 60, { steps: 3 });
+  expect(await page.evaluate(() => window.appuis.filter(a => a.act === 'tab').map(a => a.n))).toEqual([2, 2]);
+  await page.mouse.up();
+});

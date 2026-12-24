@@ -66,7 +66,6 @@ h2.sec{font:600 1.1rem/1.1 var(--f-display);color:var(--fg)}
 .grow{flex:1;min-width:0}
 .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;font-weight:800;background:var(--surface);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);min-height:46px;transition:transform .08s,box-shadow .08s}
-.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .btn.sm{min-height:38px;padding:6px 14px;font-size:.9rem}
 .btn.primary{background:var(--red);color:var(--white)}
 .btn.green{background:var(--green);color:var(--white)}
@@ -82,7 +81,6 @@ input[type=text],input[type=email],input[type=search],input[type=number],select{
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .game-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px;border-radius:20px;background:var(--surface);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);text-align:left;min-height:104px;transition:transform .1s,box-shadow .1s}
-.game-card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .gc-wrap .game-card::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--gc)}
 .gc-wrap{position:relative;display:flex}.gc-wrap .game-card{flex:1;width:100%}
 .icon.livre{background:var(--yellow);color:var(--ink)}
@@ -142,7 +140,6 @@ table.t tfoot td{font:600 1.15rem/1.2 var(--f-display);border-bottom:0}
 .bar i{display:block;height:100%;background:var(--pc)}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .key{min-height:54px;border-radius:16px;background:var(--surface);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font:600 1.45rem/1 var(--f-display);font-variant-numeric:tabular-nums}
-.key:active{transform:translateY(3px);box-shadow:none}
 .key.miss{color:var(--red);font-size:1.05rem}
 .yams td button{width:100%;min-height:34px;border-radius:10px;border:2px dashed var(--soft);font-weight:800}
 .yams td button.f{border-style:solid;border-color:var(--line);background:var(--surface2)}
@@ -308,7 +305,6 @@ table.t tfoot td{font:600 1.15rem/1.2 var(--f-display);border-bottom:0}
 .pl button[aria-pressed=true]{border-color:var(--ink);border-bottom-color:var(--c);background:var(--paper)}
 .jetons{display:flex;justify-content:space-between}
 .jeton{width:58px;height:58px;border-radius:50%;background:var(--c);color:#fffaf0;font-weight:900;font-size:17px;border:5px dashed #fffaf0;box-shadow:0 0 0 3px var(--c),0 7px 0 3px var(--shadow);margin:4px}
-.jeton:active{transform:translateY(4px)}
 .row{display:flex;gap:8px;justify-content:center;margin-top:16px}
 .go.alt{background:none;color:var(--ink);border:2px solid var(--ink)}
 .paper{background:var(--sheet);border-radius:6px 16px 16px 6px;border-left:14px solid var(--red);box-shadow:0 10px 24px var(--shadow);padding:10px 8px}
@@ -353,7 +349,6 @@ h1,.box b,.cover h2,.art h3,.flyer b,.stamp,.champ{font-family:Fraunces,Georgia,
 .go,.go.alt,.go:not(.alt){border:0;border-radius:16px;padding:15px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent) 55%);color:var(--on);box-shadow:0 10px 20px -10px var(--accent),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s}
 .go.alt{background:var(--soft);color:var(--ink);box-shadow:none}
 .sheet .go.alt,.lid .go.alt{background:color-mix(in srgb,var(--ink) 8%,var(--sheet))}
-.go:active:not(:disabled),.ghost:active,.tag:active,.who:active,.around button:active{transform:scale(.96)}
 #q{height:50px;border:0;border-radius:16px;padding:0 18px;background:var(--soft);transition:box-shadow .2s,background .2s}
 #q:focus{outline:0;background:var(--sheet);box-shadow:0 0 0 3px color-mix(in srgb,var(--ochre) 55%,transparent)}
 .ghost{border:0;border-radius:99px;padding:8px 15px;background:var(--soft)}
@@ -404,7 +399,6 @@ h1{font-size:23px;white-space:nowrap}
 .sec2{font-size:20px;margin:6px 2px 2px}
 .arcade{display:grid;gap:10px;margin-bottom:18px}
 .acard{display:flex;align-items:center;gap:14px;text-align:left;border-radius:18px;padding:12px;background:var(--sheet);box-shadow:0 8px 18px -10px var(--shadow);transition:transform .15s}
-.acard:active{transform:scale(.97)}
 .acard b{display:block;font-size:17px;font-weight:900}.acard small{display:block;color:var(--mut);font-size:12.5px}
 .vig{flex:none;width:64px;height:64px;border-radius:14px}
 #arena{position:fixed;inset:0;z-index:20;background:var(--paper);display:none;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -499,9 +493,9 @@ h1{font-size:23px;white-space:nowrap}
 .fete small{opacity:.6;animation:appear 1s 2.8s both}@keyframes appear{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fete *{animation:none!important}.fete .o{display:none}.fete .nom{background-size:100% 100%}.sl{transition:none}}
 .x{position:absolute;right:10px;top:10px;z-index:4;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.35);color:#fffaf0;font-size:24px;line-height:1;transition:transform .2s}
-.x:active{transform:rotate(90deg) scale(.9)}
+.x:active{transform:rotate(90deg)}
 .rulebtn{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 14px 6px 10px;background:#ffd35c;color:#2a1c0a;font-weight:900;font-size:14px;box-shadow:0 6px 12px -4px rgba(0,0,0,.45);transition:transform .15s}
-.rulebtn:active{transform:scale(.93)}.rulebtn .bk{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rulebtn .bk{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .art .rulebtn{position:absolute;right:12px;bottom:10px;z-index:4}
 .closing .x,.closing .rulebtn{opacity:0;transition:opacity .2s}
 .closing .cover{animation:recover .5s cubic-bezier(.4,0,.3,1.35) forwards;display:flex}
@@ -510,7 +504,7 @@ h1{font-size:23px;white-space:nowrap}
 .closing .stuff i{opacity:1;transform:translate(var(--x,0),var(--y,0))}
 .lid>.in{transform-origin:top}.lid.folding>.in{animation:fold .45s .1s forwards}@keyframes fold{to{transform:scaleY(0);opacity:0}}
 .trophy{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:14px 16px;border-radius:18px;text-align:left;background:var(--sheet);box-shadow:0 8px 18px -10px var(--shadow);transition:transform .15s}
-.trophy:active{transform:scale(.97)}.trophy svg{width:44px;height:44px;flex:none;fill:none;stroke:var(--ochre);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.trophy svg{width:44px;height:44px;flex:none;fill:none;stroke:var(--ochre);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .trophy b{display:block;font-size:19px;font-weight:900}[data-pal=club] .trophy b,[data-pal=club] .kpis b{font-family:Fraunces,Georgia,serif}.trophy small{color:var(--mut)}
 .kpis{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-bottom:14px}.kpis div{background:var(--sheet);border-radius:16px;padding:10px;text-align:center}.kpis b{display:block;font-size:22px;font-weight:900}.kpis span{font-size:12px;color:var(--mut)}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:10px 0 14px}
@@ -536,7 +530,7 @@ body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;us
 h2.sec,.sec2,.sheet h2,.game-card b{font-family:var(--f-display);font-weight:900}
 .card,.tile{border:0;box-shadow:0 8px 18px -10px var(--shadow);border-radius:18px}
 .btn,.icon,.stepper button,.key{border:0;box-shadow:none;background:var(--soft)}
-.btn{border-radius:16px}.btn:active:not(:disabled),.key:active{transform:scale(.96)}
+.btn{border-radius:16px}
 .btn.primary,.btn.armed{background:var(--red);color:var(--on)}.btn.green{background:var(--green);color:#fdf6e3}.btn.danger{color:var(--red)}
 .key{background:var(--surface);box-shadow:0 4px 10px -5px var(--shadow)}
 input[type=text],input[type=email],input[type=search],input[type=number],select{border:0;background:var(--soft);height:50px}
@@ -627,7 +621,6 @@ button.trophy{flex:none}
 .tab svg{width:23px;height:23px}
 .tab[aria-current="page"]{background:linear-gradient(160deg,#a82a39,#8e1f2b);color:#fbeabb;transform:translateY(-9px);rotate:0deg;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 16px -8px var(--shadow)}
 .tab.pose[aria-current="page"]{animation:leve .45s cubic-bezier(.3,1.7,.5,1)}@keyframes leve{from{transform:translateY(5px)}}
-.tab:active{transform:translateY(0) scale(.96)}
 .doors{margin-top:14px}.frame{height:min(400px,52vh)}
 @media (min-width:700px) and (min-height:500px){.tabs{max-width:640px;width:100%;margin-inline:auto}.tab{min-height:78px;font-size:.95rem}.frame{height:min(600px,58vh)}}
 /* le chevalet descend jusqu'au bord : il se prolonge dans la barre du téléphone (theme_color du manifeste) */
@@ -734,7 +727,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.10';
+const APP_VERSION='3.11';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -2657,6 +2650,56 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     f.querySelector('.mx-fin').addEventListener('click',()=>fermerFond(f));
     donne();
   }
+})();
+
+/* Effet d’appui : ce qu’on touche s’enfonce, puis revient avec un petit rebond.
+   Un appui redessine souvent l’écran : le rebond se joue alors sur le nouvel élément, au même endroit. */
+(()=>{
+  const CIBLES='button,a[href],summary,[data-act]',SANS=':disabled,[aria-disabled=true],.half';
+  const doux=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sombre=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+  let appui=null;
+  const trouver=t=>{const el=t&&t.closest&&t.closest(CIBLES);return el&&!el.matches(SANS)?el:null};
+  // Un petit bouton s’enfonce plus qu’une grande carte : le bord bouge d’environ 4 px dans tous les cas
+  const pose=el=>{
+    if(el.matches('svg *,tr'))return{opacity:.5};
+    const r=el.getBoundingClientRect(),p={};
+    if(!doux())p.scale=String(Math.max(.86,Math.min(.98,1-8/Math.max(r.width,r.height,1))));
+    if(!el.matches('.mx-c'))p.filter=`brightness(${sombre()?1.3:.93})`;
+    return p;
+  };
+  const repos=p=>({...('scale' in p&&{scale:'1'}),...('filter' in p&&{filter:'brightness(1)'}),...('opacity' in p&&{opacity:1})});
+  const signe=el=>el.tagName+[...el.attributes].filter(a=>a.name==='id'||a.name.startsWith('data-')).map(a=>a.name+'='+a.value).sort().join('|');
+  const milieu=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+  const rebond=(el,p)=>{
+    const saut='scale' in p?{scale:String(1+(1-p.scale)*.35)}:{};
+    el.animate([p,{...repos(p),...saut,offset:.5},repos(p)],{duration:280,easing:'ease-out'});
+  };
+  const lacher=joue=>{
+    const a=appui;if(!a||a.fini)return;a.fini=true;
+    a.anim.cancel();
+    if(a.el.isConnected)joue?rebond(a.el,a.p):a.el.animate([a.p,repos(a.p)],{duration:120});
+  };
+  addEventListener('pointerdown',e=>{
+    if(e.button||!e.isPrimary&&appui&&!appui.fini)return;
+    const el=trouver(e.target);if(!el){appui=null;return}
+    const p=pose(el);
+    appui={el,p,signe:signe(el),milieu:milieu(el),x:e.clientX,y:e.clientY,id:e.pointerId,t:Date.now(),fini:false,
+      anim:el.animate([repos(p),p],{duration:70,easing:'ease-out',fill:'forwards'})};
+    if(el.matches('.seat'))lacher(true); // un siège tenu au doigt grossit de lui-même
+  },{capture:true,passive:true});
+  addEventListener('pointermove',e=>{if(appui&&e.pointerId===appui.id&&Math.hypot(e.clientX-appui.x,e.clientY-appui.y)>12)lacher(false)},{passive:true});
+  addEventListener('pointerup',e=>{if(appui&&e.pointerId===appui.id)lacher(true)});
+  addEventListener('pointercancel',e=>{if(appui&&e.pointerId===appui.id)lacher(false)});
+  addEventListener('blur',()=>lacher(false));
+  addEventListener('click',e=>{
+    // Au clavier, il n’y a pas de doigt : le rebond part du clic
+    if(!e.detail){const el=trouver(e.target);if(el&&el.isConnected)rebond(el,pose(el));return}
+    const a=appui;appui=null;
+    if(!a||a.el.isConnected)return;
+    const jumeau=[...document.querySelectorAll(a.el.tagName)].find(el=>signe(el)===a.signe&&milieu(el).every((v,i)=>Math.abs(v-a.milieu[i])<24));
+    if(jumeau)rebond(jumeau,a.p);
+  });
 })();
 </script>
 </body>
