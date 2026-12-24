@@ -1,10 +1,11 @@
 // Service worker : l'appli fonctionne hors ligne après la première visite.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous (scores-v2, v3...),
 // sinon les téléphones gardent l'ancienne version en cache.
-const CACHE = 'scores-v30';
+const CACHE = 'scores-v31';
 const VOIX = 'scores-voix-2'; // voix enregistrées : gardées d'une version à l'autre (changer si un fichier change)
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/apple-touch-icon.png'];
+  './icons/apple-touch-icon.png', './confidentialite.html', './vendor/supabase.js',
+  './fonts/caveat-latin.woff2', './fonts/fraunces-latin.woff2', './fonts/nunito-latin.woff2'];
 
 // Installation : on prépare le cache sans prendre le contrôle tout de suite.
 // La nouvelle version attend que la page demande l'activation (bannière « Mettre à jour »), comme l'appli Séances.
@@ -27,16 +28,15 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
-  const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (!same && !fonts) return; // Supabase et autres : jamais mis en cache
+  if (!same) return; // Supabase et autres : jamais mis en cache
   if (same && url.pathname.includes('/voix/')) {
     e.respondWith(caches.open(VOIX).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; })));
     return;
   }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(req, { ignoreSearch: same }) || (req.mode === 'navigate' ? await cache.match('./index.html') : undefined);
-    if (fonts && hit) return hit;
+    const hit = await cache.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await cache.match('./index.html') : undefined);
+    if (hit && /\/(fonts|vendor)\//.test(url.pathname)) return hit; // ne changent qu'avec une nouvelle version
     const net = fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
       return res;

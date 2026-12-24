@@ -14,8 +14,11 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Score de jeux</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Fredoka:wght@600&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
+/* Polices hébergées avec l'appli (licence OFL, voir fonts/) */
+@font-face{font-family:Caveat;font-weight:600 700;font-display:swap;src:url(fonts/caveat-latin.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:700 900;font-display:swap;src:url(fonts/fraunces-latin.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600 900;font-display:swap;src:url(fonts/nunito-latin.woff2) format("woff2")}
 :root{
   --bg:#fff6e5; --surface:#fffdf8; --surface2:#fdebc8; --fg:#1d3557; --muted:#5a6478; --line:#1d3557; --soft:#ecdcbc;
   --red:#e63946; --yellow:#ffb703; --blue:#219ebc; --green:#2a9d8f; --white:#fffdf8; --ink:#1d3557;
@@ -647,10 +650,37 @@ body{padding-bottom:0}
 .themes button[aria-pressed="true"]{background:var(--red);color:var(--on)}
 .box.sortante{position:fixed;margin:0;z-index:1;pointer-events:none}
 .main{overflow-x:hidden}
+/* 3.10 : textes de couleur lisibles sur les deux fonds, boutons à la taille du doigt */
+:root{--vert-t:#0f5a43;--rouge-t:#8e1f2b;--ocre-t:#7d5a14}
+@media (prefers-color-scheme:dark){:root{--vert-t:#6cc79f;--rouge-t:#f08a94;--ocre-t:#e0b45c}}
+.win{color:var(--vert-t)}.btn.danger,.key.miss,.match em,.solo .role{color:var(--rouge-t)}.btn.armed{color:var(--on)}
+.stamp,.champ{color:var(--rouge-t);border-color:var(--rouge-t)}.ocre{color:var(--ocre-t)}
+.tag,.chip{min-height:44px;padding-inline:16px}.themes button{min-height:40px}
+.sort{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin-top:6px}.sort button{min-height:44px;margin:0;padding:0 10px;font-size:14px}
+.link,.btn.sm{min-height:44px}.x{width:44px;height:44px}
+.yams td{padding-block:3px}.yams td button{min-height:44px}
+.lane>span{font-size:13px}.goal{font-size:12.5px;opacity:.9}.step span{font-size:12.5px}.facts span,.ticks{font-size:12.5px}
+/* pendant la partie : le nom du jeu a la place, sur deux lignes s'il le faut */
+.jeu-titre{white-space:normal;font-size:clamp(1.05rem,4.9vw,1.3rem);line-height:1.1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:480px){.top.jeu .rulebtn{padding:10px}.top.jeu .rulebtn span{display:none}.top.jeu .btn.sm{padding:6px 12px}}
+/* la page s'efface avant de passer sous les tuiles des onglets */
+.main+.tabs::before{content:"";position:absolute;left:0;right:0;top:-26px;bottom:0;background:linear-gradient(transparent,var(--bg) 34px);pointer-events:none}
+/* une manche du carnet se corrige en la touchant */
+.ledger tbody tr[data-act]{cursor:pointer}.ledger tbody tr[data-act] td{height:42px}.ledger tbody tr[data-act]:active{background:var(--soft)}
+.ledger .no{width:100%;height:42px;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.ledger+.muted{margin:0 2px}
+.lien-c{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:800;font-size:.92rem;text-underline-offset:3px}
+/* calcul automatique de la donne */
+.champs{display:flex;flex-direction:column;gap:12px}.ch>b{display:block;font-size:.9rem;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button{min-height:44px;padding:8px 14px;border-radius:14px;background:var(--soft);font-weight:800;font-size:.92rem;max-width:100%}
+.opts button[aria-pressed=true]{background:var(--red);color:var(--on)}
+.bilan{border-radius:14px;background:color-mix(in srgb,var(--ochre) 18%,var(--surface));padding:10px 12px;font-size:.92rem}
+.bilan div{display:flex;justify-content:space-between;gap:10px}.bilan div b{font-variant-numeric:tabular-nums}
+.sheet details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}.sheet details summary::after{content:"▾";margin-left:auto}.sheet details[open] summary::after{content:"▴"}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg class="biglogo" aria-hidden="true" viewBox="0 0 120 120" xmlns:c2pa="http://c2pa.org/manifest"><rect width="120" height="120" rx="28" fill="#8e1f2b"/><g stroke="#fdf6e3" stroke-width="9" stroke-linecap="round"><path d="M34 33l-2 54M51 32v55M68 33l1 54M85 32l2 55"/></g><path d="M18 76L103 42" stroke="#ffd35c" stroke-width="10" stroke-linecap="round"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyZDgwODE5OS1mZDkyLTQ0Y2QtODJiMi1mYWQ2YjczNjU2NjIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHNgF7qQJgA6TZuq1Xw5SagAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowZjJjNTU0Yy0xOGNmLTRhZmQtYWRkNi1mOGU2NDZmNWM2MzZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoVVIZGh7xEOgjgqNshZpr5AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgga0KPlmRfDn5WU9eEAgfBtbhOMYeNeL9BQabtIafHJpekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOmIe6yadUYq0a+DH4yusNwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMZ2vi494DfexGK1NnxZgijY2ULOD99iMgwEPDImwBrEZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQF+Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjJkODA4MTk5LWZkOTItNDRjZC04MmIyLWZhZDZiNzM2NTY2Mi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjIzNTY4Yjg3LTVlYjEtNGNlNy05MjM0LTIxZTM4MmZiYjFlNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBrQo+WZF8OflZT14QCB8G1uE4xh414v0FBpu0hp8cml6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggUDDfM4xS0JPigGM6DB0mrZQLicZ8zhz0c0FVD9hqsuSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggo6Zcu/SoTEDpYL1LxbLigLxikIKEO5UvhpfTQL53rap0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQD4yKcijLIBX+NVblqJwXxcZ1gbQ4seAxXMpC3zU4g7L61y4iT0oXkrPoVxRoQbGS6nzsA2W12Jy72RaEiQqY38=</c2pa:manifest></metadata></svg></div>
+<div id="splash" aria-hidden="true"><svg class="biglogo" aria-hidden="true" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#8e1f2b"/><g stroke="#fdf6e3" stroke-width="9" stroke-linecap="round"><path d="M34 33l-2 54M51 32v55M68 33l1 54M85 32l2 55"/></g><path d="M18 76L103 42" stroke="#ffd35c" stroke-width="10" stroke-linecap="round"/></svg></div>
 <div id="app"></div>
 <div class="veil" id="veil" role="dialog" aria-modal="true"></div>
 <div id="tmode"></div>
@@ -662,10 +692,10 @@ body{padding-bottom:0}
 // equipes : 'non', 'option' ou 'oui' (toujours en équipes de deux)
 const GAMES={
   libre:{name:'Score libre',type:'Générique',min:1,max:12,mode:'manches',cible:null,bas:false,equipes:'option',desc:'Points par manche, pour n’importe quel jeu.'},
-  tarot:{name:'Tarot',type:'Cartes',min:3,max:5,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Points de chaque joueur à chaque donne.',aide:'Entrez les points de chaque joueur pour la donne : la somme fait normalement 0 (le preneur gagne ce que perdent les autres).'},
-  belote:{name:'Belote',type:'Cartes',min:4,max:4,mode:'manches',cible:1000,bas:false,equipes:'oui',desc:'Deux équipes, partie en 1000 points.'},
-  coinche:{name:'Coinche',type:'Cartes',min:4,max:4,mode:'manches',cible:2000,bas:false,equipes:'oui',desc:'Deux équipes, partie en 2000 points.'},
-  skyjo:{name:'Skyjo',type:'Cartes',min:2,max:8,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Fin à 100 points, le plus bas gagne.',aide:'Pensez à doubler les points de celui qui a fini la manche s’il n’a pas le plus petit score.'},
+  tarot:{name:'Tarot',type:'Cartes',min:3,max:5,mode:'manches',cible:null,bas:false,equipes:'non',desc:'L’appli calcule les points de chaque donne.',aide:'Indique le preneur, le contrat, les bouts et les points : l’appli calcule le score de chacun, primes comprises.'},
+  belote:{name:'Belote',type:'Cartes',min:4,max:4,mode:'manches',cible:1000,bas:false,equipes:'oui',desc:'Deux équipes, 1000 points, donnes calculées par l’appli.',aide:'Indique qui a pris et ses points : l’appli s’occupe de la belote, du capot, du « dedans » et du litige.'},
+  coinche:{name:'Coinche',type:'Cartes',min:4,max:4,mode:'manches',cible:2000,bas:false,equipes:'oui',desc:'Deux équipes, 2000 points, donnes calculées par l’appli.',aide:'Indique le contrat et les points faits : l’appli calcule le reste. Les façons de compter varient, tu peux aussi entrer les points à la main.'},
+  skyjo:{name:'Skyjo',type:'Cartes',min:2,max:8,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Fin à 100 points, le plus bas gagne.',aide:'Pense à doubler les points de celui qui a fini la manche s’il n’a pas le plus petit score.'},
   yams:{name:'Yams',type:'Dés',min:1,max:6,mode:'yams',cible:null,bas:false,equipes:'non',desc:'La grille complète, bonus compris.'},
   uno:{name:'Uno',type:'Cartes',min:2,max:10,mode:'manches',cible:500,bas:false,equipes:'non',desc:'Le gagnant de la manche marque, partie en 500.',aide:'Le gagnant de la manche marque la valeur des cartes restées en main des autres. Les autres marquent 0.'},
   rami:{name:'Rami',type:'Cartes',min:2,max:6,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Pénalités cumulées, le plus bas gagne.'},
@@ -675,27 +705,27 @@ const GAMES={
   president:{name:'Président',type:'Cartes',min:4,max:7,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Des points selon le rang à chaque manche.',aide:'Par exemple : 3 points au président, 2 au vice-président, 1 au neutre, 0 aux autres.'},
   papayoo:{name:'Papayoo',type:'Cartes',min:3,max:8,mode:'manches',cible:null,bas:true,equipes:'non',desc:'Points en fin de manche, le plus bas gagne.'},
   dutch:{name:'Dutch',type:'Cartes',min:2,max:6,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Points restants en main, le plus bas gagne.'},
-  dameDePique:{name:'Dame de pique',type:'Cartes',min:3,max:6,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Évitez cœurs et dame de pique, fin à 100.',aide:'Chaque cœur ramassé vaut 1 point, la dame de pique 13. Celui qui ramasse tout donne 26 points à chacun des autres.'},
-  wizard:{name:'Wizard',type:'Cartes',min:3,max:6,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Annoncez vos plis, marquez si le pari est juste.',aide:'Pari juste : 20 points + 10 par pli. Pari faux : −10 par pli d’écart.'},
-  barbu:{name:'Barbu',type:'Cartes',min:4,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Sept contrats par donneur, souvent en négatif.',aide:'Entrez les points de chaque joueur par contrat, en négatif pour les pénalités.'},
+  dameDePique:{name:'Dame de pique',type:'Cartes',min:3,max:6,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Évite cœurs et dame de pique, fin à 100.',aide:'Chaque cœur ramassé vaut 1 point, la dame de pique 13. Celui qui ramasse tout donne 26 points à chacun des autres.'},
+  wizard:{name:'Wizard',type:'Cartes',min:3,max:6,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Annonce tes plis, marque si le pari est juste.',aide:'Pari juste : 20 points + 10 par pli. Pari faux : −10 par pli d’écart.'},
+  barbu:{name:'Barbu',type:'Cartes',min:4,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Sept contrats par donneur, souvent en négatif.',aide:'Entre les points de chaque joueur par contrat, en négatif pour les pénalités.'},
   milleBornes:{name:'Mille Bornes',type:'Cartes',min:2,max:6,mode:'manches',cible:5000,bas:false,equipes:'option',desc:'Kilomètres et primes, partie en 5000.'},
-  flip7:{name:'Flip 7',type:'Cartes',min:3,max:12,mode:'manches',cible:200,bas:false,equipes:'non',desc:'Poussez votre chance, partie en 200.'},
+  flip7:{name:'Flip 7',type:'Cartes',min:3,max:12,mode:'manches',cible:200,bas:false,equipes:'non',desc:'Pousse ta chance, partie en 200.'},
   golf:{name:'Golf',type:'Cartes',min:2,max:6,mode:'manches',cible:null,bas:true,equipes:'non',desc:'Neuf manches, le plus bas gagne.'},
   rummikub:{name:'Rummikub',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Le gagnant marque les tuiles des autres.',aide:'Le gagnant de la manche marque la somme des tuiles restantes des autres ; chacun des autres la note en négatif.'},
   qwirkle:{name:'Qwirkle',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Points à chaque tour, total par joueur.',aide:'Une manche = un tour de table. Un Qwirkle rapporte 12 points.'},
   triominos:{name:'Triominos',type:'Plateau',min:2,max:4,mode:'manches',cible:400,bas:false,equipes:'non',desc:'Points des tuiles et bonus, partie en 400.'},
   dominos:{name:'Dominos',type:'Plateau',min:2,max:4,mode:'manches',cible:100,bas:true,equipes:'non',desc:'Points restants en main, le plus bas gagne.'},
-  catan:{name:'Catan',type:'Plateau',min:3,max:4,mode:'manches',cible:10,bas:false,equipes:'non',desc:'Points de victoire, le premier à 10 gagne.',aide:'Notez les points gagnés ou perdus au fil de la partie (colonies, villes, route la plus longue…).'},
+  catan:{name:'Catan',type:'Plateau',min:3,max:4,mode:'manches',cible:10,bas:false,equipes:'non',desc:'Points de victoire, le premier à 10 gagne.',aide:'Note les points gagnés ou perdus au fil de la partie (colonies, villes, route la plus longue…).'},
   splendor:{name:'Splendor',type:'Plateau',min:2,max:4,mode:'manches',cible:15,bas:false,equipes:'non',desc:'Points de prestige, fin à 15.'},
   aventuriers:{name:'Les Aventuriers du Rail',type:'Plateau',min:2,max:5,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Trajets, objectifs et plus long chemin.',aide:'Une manche pour les trajets posés, une pour les objectifs (en négatif s’ils sont ratés), une pour le plus long chemin.'},
-  kingdomino:{name:'Kingdomino',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Le score de chaque royaume en fin de partie.',aide:'Entrez une seule manche avec le score de chaque royaume, ou une manche par type de terrain.'},
+  kingdomino:{name:'Kingdomino',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Le score de chaque royaume en fin de partie.',aide:'Entre une seule manche avec le score de chaque royaume, ou une manche par type de terrain.'},
   timesup:{name:'Time’s Up',type:'Ambiance',min:4,max:12,mode:'manches',cible:null,bas:false,equipes:'oui',desc:'Trois manches, cartes devinées par équipe.'},
   pictionary:{name:'Pictionary',type:'Ambiance',min:2,max:12,mode:'manches',cible:null,bas:false,equipes:'option',desc:'Dessins devinés, points par équipe.'},
   dobble:{name:'Dobble',type:'Ambiance',min:2,max:8,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Cartes gagnées à chaque mini-jeu.'},
   quiz:{name:'Quiz et blind test',type:'Ambiance',min:2,max:12,mode:'manches',cible:null,bas:false,equipes:'option',desc:'Bonnes réponses par joueur ou par équipe.'},
   palet:{name:'Palet',type:'Extérieur',min:2,max:8,mode:'manches',cible:12,bas:false,equipes:'option',desc:'Points par mène, partie en 12.'},
   cornhole:{name:'Cornhole',type:'Extérieur',min:2,max:4,mode:'manches',cible:21,bas:false,equipes:'option',desc:'Sacs dans le trou ou sur la planche, partie en 21.',aide:'3 points dans le trou, 1 sur la planche. À chaque manche, seul celui qui a le plus marque la différence.'},
-  scrabble:{name:'Scrabble',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Points de chaque coup, total par joueur.',aide:'Une manche = un tour de table. À la fin, retirez les lettres restantes avec une manche négative.'}
+  scrabble:{name:'Scrabble',type:'Plateau',min:2,max:4,mode:'manches',cible:null,bas:false,equipes:'non',desc:'Points de chaque coup, total par joueur.',aide:'Une manche = un tour de table. À la fin, retire les lettres restantes avec une manche négative.'}
 };
 const TYPE_COUL={'Générique':'#1d3557','Cartes':'#e63946','Dés':'#ffb703','Extérieur':'#2a9d8f','Plateau':'#219ebc','Ambiance':'#8e5bd0'};
 const YAMS=[['1','As',null],['2','Deux',null],['3','Trois',null],['4','Quatre',null],['5','Cinq',null],['6','Six',null],
@@ -704,7 +734,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.9';
+const APP_VERSION='3.10';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -713,6 +743,9 @@ function load(){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('Mémoire du navigateur pleine');}}
 function changed(){save();scheduleSync();}
+// Rangement de l'étagère et tournoi : la date du dernier changement dit quel appareil a raison
+function rangementChange(){DB.settings.rangeLe=Date.now();changed();}
+function tournoiChange(){DB.tournoiLe=Date.now();changed();}
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#e63946','#219ebc','#ffb703','#2a9d8f','#8e5bd0','#f77f00','#1d3557','#e05297'];
@@ -725,7 +758,7 @@ const ICON={
   livre:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5 7.7 4.5 4 4.8v13.4c3.7-.3 6.3.2 8 1.8 1.7-1.6 4.3-2.1 8-1.8V4.8c-3.7-.3-6.3.2-8 1.7z"/><path d="M12 6.5V20"/></svg>'
 };
 const TIROIR='<a class="tiroir" href="https://tiroirdeshabitudes.com/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>';
-const LOGO='<svg class="logo" aria-hidden="true" viewBox="0 0 120 120" xmlns:c2pa="http://c2pa.org/manifest"><rect width="120" height="120" rx="28" fill="#8e1f2b"/><g stroke="#fdf6e3" stroke-width="9" stroke-linecap="round"><path d="M34 33l-2 54M51 32v55M68 33l1 54M85 32l2 55"/></g><path d="M18 76L103 42" stroke="#ffd35c" stroke-width="10" stroke-linecap="round"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyZDgwODE5OS1mZDkyLTQ0Y2QtODJiMi1mYWQ2YjczNjU2NjIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHNgF7qQJgA6TZuq1Xw5SagAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowZjJjNTU0Yy0xOGNmLTRhZmQtYWRkNi1mOGU2NDZmNWM2MzZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoVVIZGh7xEOgjgqNshZpr5AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgga0KPlmRfDn5WU9eEAgfBtbhOMYeNeL9BQabtIafHJpekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOmIe6yadUYq0a+DH4yusNwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMZ2vi494DfexGK1NnxZgijY2ULOD99iMgwEPDImwBrEZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQF+Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjJkODA4MTk5LWZkOTItNDRjZC04MmIyLWZhZDZiNzM2NTY2Mi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjIzNTY4Yjg3LTVlYjEtNGNlNy05MjM0LTIxZTM4MmZiYjFlNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBrQo+WZF8OflZT14QCB8G1uE4xh414v0FBpu0hp8cml6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggUDDfM4xS0JPigGM6DB0mrZQLicZ8zhz0c0FVD9hqsuSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggo6Zcu/SoTEDpYL1LxbLigLxikIKEO5UvhpfTQL53rap0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQD4yKcijLIBX+NVblqJwXxcZ1gbQ4seAxXMpC3zU4g7L61y4iT0oXkrPoVxRoQbGS6nzsA2W12Jy72RaEiQqY38=</c2pa:manifest></metadata></svg>';
+const LOGO='<svg class="logo" aria-hidden="true" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#8e1f2b"/><g stroke="#fdf6e3" stroke-width="9" stroke-linecap="round"><path d="M34 33l-2 54M51 32v55M68 33l1 54M85 32l2 55"/></g><path d="M18 76L103 42" stroke="#ffd35c" stroke-width="10" stroke-linecap="round"/></svg>';
 const UI={tab:'jouer',screen:null,setup:null,matchId:null,playerId:null,addOpen:false,pcolor:COLORS[0],armed:null,recherche:'',filtre:'Tous',liens:[],partage:false,monCode:null};
 const $app=document.getElementById('app');
 let toastTimer=null;
@@ -747,7 +780,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function validName(v){return String(v||'').trim().replace(/\s+/g,' ').slice(0,20);}
 function addPlayer(name,color){
   const n=validName(name);
-  if(!n){toast('Entrez un nom');return null;}
+  if(!n){toast('Entre un nom');return null;}
   if(DB.players.some(p=>(p.brut||p.name).toLowerCase()===n.toLowerCase())){toast('Ce nom existe déjà');return null;}
   const p={id:uid(),name:n,color:color||COLORS[DB.players.length%COLORS.length],upd:Date.now()};
   DB.players.push(p);changed();return p;
@@ -853,47 +886,47 @@ function tabs(){
 }
 // Règles résumées de chaque jeu (les variantes sont nombreuses : l'objectif et le comptage restent réglables)
 const REGLES={
-  libre:["Ajoutez les joueurs ou les équipes.","À chaque manche, entrez les points de chacun (le bouton ± permet les points négatifs).","Fixez un objectif ou arrêtez quand vous voulez : le meilleur total gagne."],
+  libre:["Ajoute les joueurs ou les équipes.","À chaque manche, entre les points de chacun (le bouton ± permet les points négatifs).","Fixe un objectif ou arrête quand tu veux : le meilleur total gagne."],
   tarot:["Le preneur doit réaliser assez de points selon ses bouts : 56 sans bout, 51 avec un, 41 avec deux, 36 avec trois.","Contrats : petite, garde, garde sans, garde contre (points multipliés par 1, 2, 4 ou 6).","Score de la donne : 25 + l’écart de points, multiplié par le contrat, plus les primes (petit au bout, poignée, chelem).","Le preneur gagne ou perd ce score contre chaque défenseur : la somme de la donne fait 0. À 5 joueurs, il partage avec l’appelé."],
   belote:["Deux équipes de deux, 32 cartes, l’atout est choisi à la donne.","Une donne vaut 162 points (152 de cartes et 10 de der), plus 20 pour la belote-rebelote.","L’équipe qui a pris doit faire plus de la moitié des points, sinon elle est « dedans » : l’autre équipe marque les 162.","Partie en 1000 points (ou 501, à régler dans l’objectif)."],
-  coinche:["Deux équipes de deux. On annonce un contrat (80, 90… 160 ou capot) et une couleur d’atout.","L’équipe qui annonce doit atteindre son contrat. « Coinche » double les points, « surcoinche » les quadruple.","Contrat réussi : l’équipe marque ses points et son contrat. Contrat chuté : l’autre équipe marque 160 et le contrat.","Partie en 2000 points, ou ce que vous fixez dans l’objectif."],
+  coinche:["Deux équipes de deux. On annonce un contrat (80, 90… 160 ou capot) et une couleur d’atout.","L’équipe qui annonce doit atteindre son contrat. « Coinche » double les points, « surcoinche » les quadruple.","Contrat réussi : l’équipe marque ses points et son contrat. Contrat chuté : l’autre équipe marque 160 et le contrat.","Partie en 2000 points, ou ce que tu fixes dans l’objectif."],
   skyjo:["Chaque joueur a 12 cartes face cachée, de −2 à 12.","À son tour, on pioche puis on échange ou on retourne une carte. Trois cartes identiques dans une colonne sont défaussées.","Quand un joueur a tout retourné, les autres jouent un dernier tour. S’il n’a pas le plus petit score de la manche, ses points sont doublés.","Fin dès qu’un joueur atteint 100 : le plus petit total gagne."],
   yams:["Cinq dés, jusqu’à trois lancers par tour en gardant les dés voulus.","À chaque tour, on remplit une case de la grille, ou on la barre à 0.","En haut : la somme des dés de la valeur. Bonus de 35 si le haut atteint 63.","Brelan, carré, chance : somme des dés. Full 25, petite suite 30, grande suite 40, Yams 50."],
-  uno:["Posez une carte de même couleur ou de même valeur. Les cartes spéciales font piocher, passer ou changer le sens.","Dites « Uno » quand il vous reste une carte.","Le premier à vider sa main marque les cartes des autres : chiffres à leur valeur, +2, inversion et passe 20, jokers 50.","Le premier à 500 points gagne."],
-  rami:["Formez des combinaisons : suites de même couleur, ou brelans et carrés de même valeur.","Pour poser la première fois, il faut souvent au moins 51 points.","Quand un joueur a fini, les autres comptent leurs cartes restantes en pénalités.","Fin quand quelqu’un atteint l’objectif : le plus petit total gagne."],
+  uno:["Pose une carte de même couleur ou de même valeur. Les cartes spéciales font piocher, passer ou changer le sens.","Dis « Uno » quand il te reste une carte.","Le premier à vider sa main marque les cartes des autres : chiffres à leur valeur, +2, inversion et passe 20, jokers 50.","Le premier à 500 points gagne."],
+  rami:["Forme des combinaisons : suites de même couleur, ou brelans et carrés de même valeur.","Pour poser la première fois, il faut souvent au moins 51 points.","Quand un joueur a fini, les autres comptent leurs cartes restantes en pénalités.","Fin quand quelqu’un atteint l’objectif : le plus petit total gagne."],
   sixqp:["Chacun choisit une carte en secret, puis on les place dans l’ordre croissant sur 4 rangées.","La 6e carte d’une rangée fait ramasser les 5 premières.","Chaque carte ramassée vaut ses têtes de bœuf.","Fin dès qu’un joueur atteint 66 : le moins de têtes gagne."],
-  molkky:["Renversez les quilles avec le bâton. Une seule quille tombée : son numéro. Plusieurs : le nombre de quilles.","Il faut atteindre 50 points pile. Au-delà, on redescend à 25.","Trois lancers ratés de suite : éliminé.","L’appli applique ces règles toute seule : entrez simplement chaque lancer."],
+  molkky:["Renverse les quilles avec le bâton. Une seule quille tombée : son numéro. Plusieurs : le nombre de quilles.","Il faut atteindre 50 points pile. Au-delà, on redescend à 25.","Trois lancers ratés de suite : éliminé.","L’appli applique ces règles toute seule : entre simplement chaque lancer."],
   petanque:["Chaque équipe lance ses boules au plus près du cochonnet.","À la fin de la mène, seule l’équipe la mieux placée marque : un point par boule plus proche que la meilleure boule adverse.","La première équipe à 13 points gagne."],
-  president:["Le premier à se débarrasser de ses cartes devient président, le dernier « trou du cul ».","On pose une ou plusieurs cartes de même valeur, plus fortes que celles du joueur précédent.","À la donne suivante, les perdants donnent leurs meilleures cartes aux gagnants.","Comptez par exemple 3 points au président, 2 au vice-président, 1 au neutre, 0 aux autres."],
-  papayoo:["Les cartes de la couleur Payoo (1 à 20) valent leur valeur. Le Papayoo, désigné par le dé, vaut 40.","On joue des plis : celui qui ramasse prend les points des cartes du pli.","Chaque manche, notez les points ramassés.","Le plus petit total à la fin gagne."],
+  president:["Le premier à se débarrasser de ses cartes devient président, le dernier « trou du cul ».","On pose une ou plusieurs cartes de même valeur, plus fortes que celles du joueur précédent.","À la donne suivante, les perdants donnent leurs meilleures cartes aux gagnants.","Compte par exemple 3 points au président, 2 au vice-président, 1 au neutre, 0 aux autres."],
+  papayoo:["Les cartes de la couleur Payoo (1 à 20) valent leur valeur. Le Papayoo, désigné par le dé, vaut 40.","On joue des plis : celui qui ramasse prend les points des cartes du pli.","Chaque manche, note les points ramassés.","Le plus petit total à la fin gagne."],
   dutch:["Chacun a 4 cartes face cachée et n’en regarde que deux au départ.","À son tour, on pioche et on échange une carte. Certaines cartes ont des pouvoirs.","Quand on pense avoir le moins de points, on annonce « Dutch » : les autres jouent un dernier tour.","Si l’annonceur n’a pas le plus petit total, il prend une pénalité. Fin à 100, le plus bas gagne."],
-  scrabble:["Formez des mots sur la grille avec vos 7 lettres.","Un mot rapporte la valeur de ses lettres, avec les cases lettre ou mot compte double ou triple.","Poser ses 7 lettres d’un coup rapporte 50 points de bonus.","À la fin, chacun retire la valeur de ses lettres restantes."],
+  scrabble:["Forme des mots sur la grille avec tes 7 lettres.","Un mot rapporte la valeur de ses lettres, avec les cases lettre ou mot compte double ou triple.","Poser ses 7 lettres d’un coup rapporte 50 points de bonus.","À la fin, chacun retire la valeur de ses lettres restantes."],
   dameDePique:["On joue des plis en suivant la couleur demandée.","Chaque cœur ramassé vaut 1 point, la dame de pique 13.","Ramasser tous les cœurs et la dame donne 26 points à chacun des autres.","Fin à 100 points : le plus petit total gagne."],
   wizard:["À chaque manche, on distribue une carte de plus.","Chacun annonce combien de plis il va faire.","Pari juste : 20 points + 10 par pli. Pari faux : −10 par pli d’écart.","Le meilleur total à la fin de la dernière manche gagne."],
-  barbu:["Quand il donne, chaque joueur choisit à son tour l’un des sept contrats, dans l’ordre qu’il veut.","Contrats en pénalité : pas de plis, pas de cœurs, pas de dames, pas de roi de cœur (le barbu), pas le dernier pli.","Contrats positifs : la réussite et la salade (tout à la fois), selon les variantes.","Notez les points de chaque contrat : le meilleur total final gagne."],
-  milleBornes:["Atteignez 1000 kilomètres en posant des cartes Bornes.","Les attaques (feu rouge, panne, accident…) bloquent les adversaires. Les parades et les bottes protègent.","En fin de manche : les kilomètres parcourus et les primes (bottes, coups fourrés, voyage achevé…).","Partie en 5000 points."],
-  flip7:["Retournez des cartes une à une, ou arrêtez-vous pour garder vos points.","Deux cartes de même valeur : vous perdez les points de la manche.","Sept valeurs différentes (Flip 7) : 15 points de bonus et fin de la manche.","Le premier à 200 points gagne."],
+  barbu:["Quand il donne, chaque joueur choisit à son tour l’un des sept contrats, dans l’ordre qu’il veut.","Contrats en pénalité : pas de plis, pas de cœurs, pas de dames, pas de roi de cœur (le barbu), pas le dernier pli.","Contrats positifs : la réussite et la salade (tout à la fois), selon les variantes.","Note les points de chaque contrat : le meilleur total final gagne."],
+  milleBornes:["Atteins 1000 kilomètres en posant des cartes Bornes.","Les attaques (feu rouge, panne, accident…) bloquent les adversaires. Les parades et les bottes protègent.","En fin de manche : les kilomètres parcourus et les primes (bottes, coups fourrés, voyage achevé…).","Partie en 5000 points."],
+  flip7:["Retourne des cartes une à une, ou arrête-toi pour garder tes points.","Deux cartes de même valeur : tu perds les points de la manche.","Sept valeurs différentes (Flip 7) : 15 points de bonus et fin de la manche.","Le premier à 200 points gagne."],
   golf:["Chacun a 4 ou 6 cartes face cachée et cherche le plus petit total.","À son tour, on pioche et on échange une carte. Deux cartes identiques dans une colonne s’annulent.","On joue neuf manches, les neuf « trous ».","Le plus petit total gagne."],
-  rummikub:["Posez des suites de même couleur ou des groupes de même nombre.","Première pose : au moins 30 points. Ensuite, on peut réorganiser les tuiles de la table.","Le premier qui vide son chevalet gagne la manche.","Il marque la somme des tuiles restantes des autres, qui la notent en négatif. Un joker restant vaut 30."],
-  qwirkle:["Posez des tuiles en ligne : même couleur ou même forme, sans doublon.","Une ligne rapporte un point par tuile.","Compléter une ligne de 6 (un Qwirkle) donne 6 points de bonus, soit 12 en tout.","Le premier qui vide sa main gagne 6 points de bonus. Le meilleur total gagne."],
-  triominos:["Posez une tuile triangulaire en accordant les chiffres des côtés qui se touchent.","Une tuile rapporte la somme de ses trois chiffres.","Bonus pour un pont, un hexagone ou un double hexagone.","Le premier qui vide sa main marque un bonus et les points des tuiles des autres. Partie en 400."],
-  dominos:["Posez un domino qui a le même nombre que l’un des bouts de la chaîne.","Si vous ne pouvez pas jouer, vous piochez ou vous passez.","Quand un joueur a tout posé, les autres comptent les points de leurs dominos.","Fin à 100 : le plus petit total gagne."],
-  catan:["Récoltez des ressources selon le dé et construisez routes, colonies et villes.","Colonie 1 point, ville 2 points.","Route la plus longue et armée la plus puissante : 2 points chacune. Certaines cartes développement valent 1 point.","Le premier à 10 points gagne."],
-  splendor:["Prenez des jetons de pierres précieuses pour acheter des cartes de développement.","Les cartes donnent des bonus permanents et parfois des points de prestige.","Les nobles rejoignent le joueur qui a assez de bonus, et apportent 3 points.","Quand un joueur atteint 15 points, on finit le tour : le meilleur total gagne."],
-  aventuriers:["Prenez des cartes Wagon pour poser vos trains sur les routes.","Une route rapporte des points selon sa longueur : 1, 2, 4, 7, 10 ou 15.","À la fin, chaque objectif réussi rapporte ses points, chaque objectif raté les fait perdre.","Le plus long chemin continu rapporte 10 points de bonus."],
-  kingdomino:["Construisez un royaume de 5 × 5 cases autour de votre château.","Chaque domaine (zone d’un même terrain) rapporte sa taille multipliée par son nombre de couronnes.","On compte à la fin : entrez le score de chaque royaume.","Le meilleur total gagne."],
+  rummikub:["Pose des suites de même couleur ou des groupes de même nombre.","Première pose : au moins 30 points. Ensuite, on peut réorganiser les tuiles de la table.","Le premier qui vide son chevalet gagne la manche.","Il marque la somme des tuiles restantes des autres, qui la notent en négatif. Un joker restant vaut 30."],
+  qwirkle:["Pose des tuiles en ligne : même couleur ou même forme, sans doublon.","Une ligne rapporte un point par tuile.","Compléter une ligne de 6 (un Qwirkle) donne 6 points de bonus, soit 12 en tout.","Le premier qui vide sa main gagne 6 points de bonus. Le meilleur total gagne."],
+  triominos:["Pose une tuile triangulaire en accordant les chiffres des côtés qui se touchent.","Une tuile rapporte la somme de ses trois chiffres.","Bonus pour un pont, un hexagone ou un double hexagone.","Le premier qui vide sa main marque un bonus et les points des tuiles des autres. Partie en 400."],
+  dominos:["Pose un domino qui a le même nombre que l’un des bouts de la chaîne.","Si tu ne peux pas jouer, tu pioches ou tu passes.","Quand un joueur a tout posé, les autres comptent les points de leurs dominos.","Fin à 100 : le plus petit total gagne."],
+  catan:["Récolte des ressources selon le dé et construis routes, colonies et villes.","Colonie 1 point, ville 2 points.","Route la plus longue et armée la plus puissante : 2 points chacune. Certaines cartes développement valent 1 point.","Le premier à 10 points gagne."],
+  splendor:["Prends des jetons de pierres précieuses pour acheter des cartes de développement.","Les cartes donnent des bonus permanents et parfois des points de prestige.","Les nobles rejoignent le joueur qui a assez de bonus, et apportent 3 points.","Quand un joueur atteint 15 points, on finit le tour : le meilleur total gagne."],
+  aventuriers:["Prends des cartes Wagon pour poser tes trains sur les routes.","Une route rapporte des points selon sa longueur : 1, 2, 4, 7, 10 ou 15.","À la fin, chaque objectif réussi rapporte ses points, chaque objectif raté les fait perdre.","Le plus long chemin continu rapporte 10 points de bonus."],
+  kingdomino:["Construis un royaume de 5 × 5 cases autour de ton château.","Chaque domaine (zone d’un même terrain) rapporte sa taille multipliée par son nombre de couronnes.","On compte à la fin : entre le score de chaque royaume.","Le meilleur total gagne."],
   timesup:["Des équipes de deux et des cartes avec des noms à faire deviner.","Manche 1 : on peut tout dire, sauf le mot. Manche 2 : un seul mot. Manche 3 : on mime seulement.","Chaque carte devinée rapporte un point à l’équipe.","Les mêmes cartes servent aux trois manches : le meilleur total gagne."],
   pictionary:["Un joueur dessine un mot et son équipe doit le deviner avant la fin du sablier.","Pas de lettres ni de chiffres dans le dessin.","Chaque mot deviné rapporte un point à l’équipe.","Le meilleur total gagne."],
-  dobble:["Deux cartes ont toujours un seul symbole en commun.","Le premier qui le trouve et le nomme gagne la carte, selon le mini-jeu.","Notez les cartes gagnées à chaque mini-jeu.","Le meilleur total gagne."],
-  quiz:["Posez les questions ou passez les extraits musicaux.","Bonne réponse : un point, ou un par élément trouvé (titre, artiste) en blind test.","Jouez seul ou en équipes.","Le meilleur total gagne."],
-  palet:["Lancez vos palets au plus près du maître, le petit palet posé sur la planche.","À la fin de la mène, l’équipe la mieux placée marque un point par palet plus proche que le meilleur adverse.","Un palet tombé de la planche ne compte pas.","Partie en 12 points."],
-  cornhole:["Lancez vos sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."]
+  dobble:["Deux cartes ont toujours un seul symbole en commun.","Le premier qui le trouve et le nomme gagne la carte, selon le mini-jeu.","Note les cartes gagnées à chaque mini-jeu.","Le meilleur total gagne."],
+  quiz:["Pose les questions ou passe les extraits musicaux.","Bonne réponse : un point, ou un par élément trouvé (titre, artiste) en blind test.","Joue seul ou en équipes.","Le meilleur total gagne."],
+  palet:["Lance tes palets au plus près du maître, le petit palet posé sur la planche.","À la fin de la mène, l’équipe la mieux placée marque un point par palet plus proche que le meilleur adverse.","Un palet tombé de la planche ne compte pas.","Partie en 12 points."],
+  cornhole:["Lance tes sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."]
 };
 const ARTICLE_JEU={tarot:'https://tiroirdeshabitudes.com/carnet/regles-tarot/'};
 function reglesHtml(k){const r=REGLES[k]||[];return `<ul class="regles">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
 function ouvrirRegles(k){
   const G=GAMES[k];if(!G)return;
-  const f=ouvrirFond(`<h2>${esc(G.name)}</h2>${reglesHtml(k)}<p class="muted small">Règles résumées. Les variantes sont nombreuses : l’objectif et le comptage restent à votre main.</p>${ARTICLE_JEU[k]?`<a class="btn block" href="${ARTICLE_JEU[k]}" target="_blank" rel="noopener">Règles détaillées dans le Carnet</a>`:''}<button class="btn block" data-r="fermer">Fermer</button>`,'Règles de '+G.name,'regles');
+  const f=ouvrirFond(`<h2>${esc(G.name)}</h2>${reglesHtml(k)}<p class="muted small">Règles résumées. Les variantes sont nombreuses : l’objectif et le comptage restent libres.</p>${ARTICLE_JEU[k]?`<a class="btn block" href="${ARTICLE_JEU[k]}" target="_blank" rel="noopener">Règles détaillées dans le Carnet</a>`:''}<button class="btn block" data-r="fermer">Fermer</button>`,'Règles de '+G.name,'regles');
   f.addEventListener('click',ev=>{if(ev.target.closest('[data-r]'))fermerFond(f);});
 }
 /* ---------- Ludothèque : portes, étagères, boîtes ---------- */
@@ -940,15 +973,15 @@ function enCours(){const g=DB.current;if(!g)return '';let h='';
   return h;}
 function porteView(){
   let h=enCours();
-  if(DB.tournoi){const G=GAMES[DB.tournoi.game];h+=`<button class="trophy" data-act="tournoi"><span><b>Tournoi de ${esc(G.name)}</b><small>${DB.tournoi.tree.at(-1)[0].w===null?'En cours, touchez pour continuer':'Terminé, voir l’arbre'}</small></span></button>`;}
+  if(DB.tournoi){const G=GAMES[DB.tournoi.game];h+=`<button class="trophy" data-act="tournoi"><span><b>Tournoi de ${esc(G.name)}</b><small>${DB.tournoi.tree.at(-1)[0].w===null?'En cours, touche pour continuer':'Terminé, voir l’arbre'}</small></span></button>`;}
   h+=`<div class="doors">
-    <button class="door" data-porte="ludo" style="--d:var(--red)"><span class="frame"><span class="peek books"><i></i><i></i><i></i><i></i><i></i></span><span class="leaf"><u></u><u></u><s></s></span></span><b>La ludothèque</b><small>Compter les points de vos jeux</small></button>
+    <button class="door" data-porte="ludo" style="--d:var(--red)"><span class="frame"><span class="peek books"><i></i><i></i><i></i><i></i><i></i></span><span class="leaf"><u></u><u></u><s></s></span></span><b>La ludothèque</b><small>Compter les points de tes jeux</small></button>
     <button class="door right" data-porte="salle" style="--d:var(--felt)"><span class="frame"><span class="peek play"><i></i><i></i><i></i></span><span class="leaf"><u></u><u></u><s></s></span></span><b>La salle de jeux</b><small>Jouer sur le téléphone</small></button></div>`;
   return h+TIROIR;
 }
 function ludoView(){
   return `<div id="s1">${enCours()}
-  <p class="hint">Touchez une boîte pour l’ouvrir. Gardez le doigt dessus pour la déplacer, ou la monter à portée de main.</p>
+  <p class="hint">Touche une boîte pour l’ouvrir. Garde le doigt dessus pour la déplacer, ou la monter à portée de main.</p>
   <input type="search" id="g-search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off" value="${esc(UI.recherche)}">
   <div class="around"><label for="nb">Autour de la table <output id="nbo"></output></label><span class="sl"><input type="range" id="nb" class="range" min="0" max="7" step="0.01" value="${players}"></span><div class="ticks" aria-hidden="true"><span>Tous</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7+</span></div></div>
   <div class="tags" id="tags"></div>
@@ -996,7 +1029,7 @@ function branchLudo(){
   slider($('nb'),n=>{if(n===players){shelf();return}players=n;animerEtageres(shelf)});
   $('g-search').oninput=e=>{UI.recherche=e.target.value;shelf()};
   $('draw').onclick=()=>{const all=[...document.querySelectorAll('#s1 .box')],b=all[Math.random()*all.length|0];if(!b)return;b.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>pull(b,BK[b.dataset.n]),650)};
-  document.querySelectorAll('[data-sort]').forEach(s=>s.onclick=()=>{const fam=s.dataset.sort==='fam';DB.settings.ordre=ordre().sort((a,b)=>(fam?BK[a].t.localeCompare(BK[b].t,'fr'):0)||BK[a].n.localeCompare(BK[b].n,'fr'));save();shelf();$('haut').scrollIntoView({behavior:'smooth',block:'nearest'})});
+  document.querySelectorAll('[data-sort]').forEach(s=>s.onclick=()=>{const fam=s.dataset.sort==='fam';DB.settings.ordre=ordre().sort((a,b)=>(fam?BK[a].t.localeCompare(BK[b].t,'fr'):0)||BK[a].n.localeCompare(BK[b].n,'fr'));rangementChange();shelf();$('haut').scrollIntoView({behavior:'smooth',block:'nearest'})});
   shelf();
 }
 /* rangement au doigt */
@@ -1023,7 +1056,7 @@ function drop(){
   DB.settings.favoris=[...favoris().filter(n=>!seen.has(n)),...f];
   const others=ordre().filter(n=>n!==moved),i=rest.indexOf(moved);
   if(i>=0){const at=rest[i+1]?others.indexOf(rest[i+1]):rest[i-1]?others.indexOf(rest[i-1])+1:others.length;others.splice(at,0,moved);DB.settings.ordre=others}
-  save();shelf();
+  rangementChange();shelf();
 }
 document.addEventListener('touchmove',e=>{if(drag||assise)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.box,.seat'))e.preventDefault()});
@@ -1078,13 +1111,13 @@ function setupView(){
   assis=new Set(st.sel);
   const reste=DB.players.filter(q=>!st.sel.includes(q.id));
   const felt=!st.tour&&p&&pret(st)?Array.from({length:n/2},(_,t)=>[st.sel[t],st.sel[t+n/2]].map(id=>esc(player(id).name)).join(' &amp; ')).join(' contre '):esc(G.name);
-  const aide=st.swap!==null?'Touchez un autre joueur pour échanger les places, ou le même pour le retirer.':st.tour?(p?'Au moins 6 joueurs, en équipes de deux (face à face).':'De 3 à 8 joueurs. L’arbre est tiré au sort.'):p?'Touchez les prénoms. Les partenaires sont face à face.':DB.players.length?'Touchez les prénoms pour les asseoir.':'Ajoutez un premier joueur ci-dessous.';
+  const aide=st.swap!==null?'Touche un autre joueur pour échanger les places, ou le même pour le retirer.':st.tour?(p?'Au moins 6 joueurs, en équipes de deux (face à face).':'De 3 à 8 joueurs. L’arbre est tiré au sort.'):p?'Touche les prénoms. Les partenaires sont face à face.':DB.players.length?'Touche les prénoms pour les asseoir.':'Ajoute un premier joueur ci-dessous.';
   let opts='';
-  if(G.mode==='manches')opts+=`<div class="row2"><span class="grow"><span class="opt-label">Objectif</span><span class="opt-sub">${o.cible?'La partie s’arrête quand un score atteint '+nf(o.cible):'Pas de limite : vous arrêtez quand vous voulez'}</span></span><span class="stepper"><button data-act="cible" data-d="-1" aria-label="Diminuer">−</button><b>${o.cible?nf(o.cible):'∞'}</b><button data-act="cible" data-d="1" aria-label="Augmenter">+</button></span></div>
+  if(G.mode==='manches')opts+=`<div class="row2"><span class="grow"><span class="opt-label">Objectif</span><span class="opt-sub">${o.cible?'La partie s’arrête quand un score atteint '+nf(o.cible):'Pas de limite : tu arrêtes quand tu veux'}</span></span><span class="stepper"><button data-act="cible" data-d="-1" aria-label="Diminuer">−</button><b>${o.cible?nf(o.cible):'∞'}</b><button data-act="cible" data-d="1" aria-label="Augmenter">+</button></span></div>
     <button class="tog" data-act="bas" aria-pressed="${!!o.bas}"><span><span class="opt-label">Le score le plus bas gagne</span><span class="opt-sub">${o.bas?'Comme au Skyjo ou au 6 qui prend !':'Le plus haut score gagne'}</span></span><span class="sw"></span></button>`;
   if(G.equipes==='option')opts+=`<button class="tog" data-act="equipes" aria-pressed="${!!o.equipes}"><span><span class="opt-label">En équipes de deux</span><span class="opt-sub">Un score par équipe</span></span><span class="sw"></span></button>`;
   if(G.aide)opts+=`<p class="note">${esc(G.aide)}</p>`;
-  const bouger=n>1&&st.swap===null?' Gardez le doigt sur un joueur pour le déplacer.':'';
+  const bouger=n>1&&st.swap===null?' Garde le doigt sur un joueur pour le déplacer.':'';
   return `<div class="top"><button class="icon" data-act="home" aria-label="Retour">${ICON.back}</button><h1 class="brand ell grow">${st.tour?'Les inscrits':'Qui joue ?'}</h1>${regleBtn(st.game)}</div>
   <div class="main"><div id="s2">
     <p class="hint">${aide}${bouger}</p>
@@ -1153,16 +1186,16 @@ function tirer(st){const n=st.sel.length,h=n/2,p=parPaires(st);
   const tree=[];for(let m=size/2;m>=1;m/=2)tree.push(Array.from({length:m},()=>({a:null,b:null,w:null,bye:false})));
   const pas=byes?(size/2)/byes:0;
   tree[0].forEach((m,i)=>{m.a=ordreT[k++];if(byes&&tree[0].filter(x=>x.bye).length<byes&&i%pas<1)m.bye=true;else m.b=ordreT[k++]});
-  DB.tournoi={game:st.game,opts:Object.assign({},st.opts),entrants,tree,sacre:false};
-  tree[0].forEach((m,i)=>{if(m.bye)avancer(0,i,m.a)});save();UI.screen='tournoi';render();}
+  DB.tournoi={id:uid(),game:st.game,opts:Object.assign({},st.opts),entrants,tree,sacre:false};
+  tree[0].forEach((m,i)=>{if(m.bye)avancer(0,i,m.a)});tournoiChange();UI.screen='tournoi';render();}
 function avancer(r,i,w){const t=DB.tournoi;t.tree[r][i].w=w;if(t.tree[r+1])t.tree[r+1][i>>1][i%2?'b':'a']=w}
 function jouerMatch(r,i){const t=DB.tournoi,m=t.tree[r][i],G=GAMES[t.game];
-  if(DB.current&&!DB.current.tour){toast('Terminez d’abord la partie en cours',3000);return}
+  if(DB.current&&!DB.current.tour){toast('Termine d’abord la partie en cours',3000);return}
   const A=t.entrants[m.a],B=t.entrants[m.b],ids=A.ids.length>1?[A.ids[0],B.ids[0],A.ids[1],B.ids[1]]:[A.ids[0],B.ids[0]];
   if(ids.some(id=>!player(id))){toast('Un joueur du tournoi a été supprimé',3000);return}
-  const deja=DB.current&&DB.current.tour&&DB.current.tour.r===r&&DB.current.tour.i===i;
+  const deja=DB.current&&DB.current.tour&&DB.current.tour.id===t.id&&DB.current.tour.r===r&&DB.current.tour.i===i;
   if(!deja){const players=ids.map(id=>{const q=player(id);return {id:q.id,name:q.name,color:q.color}}),teams=A.ids.length>1?[[0,2],[1,3]]:null;
-    DB.current={id:uid(),game:t.game,mode:G.mode,opts:{cible:G.mode==='manches'?t.opts.cible:G.cible,bas:G.mode==='manches'?!!t.opts.bas:G.bas},players,teams,tour:{r,i},
+    DB.current={id:uid(),game:t.game,mode:G.mode,opts:{cible:G.mode==='manches'?t.opts.cible:G.cible,bas:G.mode==='manches'?!!t.opts.bas:G.bas},players,teams,tour:{id:t.id,r,i},
       rounds:G.mode==='manches'?[]:undefined,throws:G.mode==='molkky'?[]:undefined,grids:G.mode==='yams'?[{},{}]:undefined,started:Date.now()};}
   save();UI.screen='game';render();}
 function tournoiView(){const t=DB.tournoi,cols=t.tree.length,H=Math.max(300,t.tree[0].length*104);let lines='',cards='';
@@ -1174,7 +1207,7 @@ function tournoiView(){const t=DB.tournoi,cols=t.tree.length,H=Math.max(300,t.tr
   const champ=t.tree[cols-1][0].w;
   if(champ!==null&&!t.sacre){t.sacre=true;save();setTimeout(()=>fete('Champion',t.entrants[champ].name),500)}
   return `<div class="top"><button class="icon" data-act="home" aria-label="Retour">${ICON.back}</button><h1 class="brand ell grow">Le tournoi</h1>${regleBtn(t.game)}</div>
-  <div class="main"><p class="hint">${esc(GAMES[t.game].name)}. ${champ!==null?'Tournoi terminé.':'Touchez un match encadré pour le jouer.'}</p><div class="paper"><div class="tree" style="height:${H}px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${cards}</div></div>
+  <div class="main"><p class="hint">${esc(GAMES[t.game].name)}. ${champ!==null?'Tournoi terminé.':'Touche un match encadré pour le jouer.'}</p><div class="paper"><div class="tree" style="height:${H}px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${cards}</div></div>
   ${champ!==null?`<div class="champ">Champion<small>${esc(t.entrants[champ].name)}</small></div>`:''}
   <button class="btn block ${UI.armed==='findtour'?'armed':'danger'}" data-act="findtour">${UI.armed==='findtour'?'Confirmer ?':champ!==null?'Ranger le tournoi':'Abandonner le tournoi'}</button></div>`;}
 
@@ -1191,9 +1224,10 @@ function piste(g,S){
   const vides=Array.from({length:Math.max(0,4-r.length)},()=>`<tr><td></td>${sides.map(()=>'<td></td>').join('')}</tr>`).join('');
   return `<div class="track"><div id="lanes">${lanes}</div><div class="goal"><span>0</span><span>${goal}</span></div></div>
   <div class="ledger"><div class="scroll-x"><table style="min-width:${34+sides.length*64}px"><thead><tr><th></th>${sides.map((_,s)=>`<th style="--c:${esc(sideColor(g,s))}">${esc(sideName(g,s))}<i></i></th>`).join('')}</tr></thead>
-  <tbody>${r.map((row,k)=>`<tr class="${neuf&&k===r.length-1?'new':''}"><td>${k+1}</td>${row.map(v=>`<td>${nf(v)}</td>`).join('')}</tr>`).join('')}${vides}</tbody>
+  <tbody>${r.map((row,k)=>`<tr class="${neuf&&k===r.length-1?'new':''}" data-act="corriger" data-i="${k}"><td><button class="no" aria-label="Corriger la manche ${k+1}">${k+1}</button></td>${row.map(v=>`<td>${nf(v)}</td>`).join('')}</tr>`).join('')}${vides}</tbody>
   <tfoot><tr><td></td>${S.totals.map((t,s)=>`<td class="${lead[s]?'lead':''}">${nf(t)}</td>`).join('')}</tr></tfoot></table></div>
   ${S.over?`<div class="stamp">${S.winners.length>1?'Égalité':'Victoire'}<small>${S.winners.length>1?'Belle partie':esc(sideName(g,S.winners[0]))}</small></div>`:''}</div>
+  ${r.length?'<p class="muted small">Une erreur ? Touche une manche du carnet pour la corriger.</p>':''}
   ${S.over?'':'<button class="go alt" id="tablemode" data-act="table">Mode table</button>'}`;
 }
 /* ---------- Mode table : la tablette à plat ---------- */
@@ -1206,7 +1240,7 @@ function tableMode(){const g=DB.current,T=$('tmode'),sides=sidesOf(g),n=sides.le
   const sortir=()=>{T.className='';T.innerHTML='';render()};
   function paint(){const S=compute(g),lead=leaders(g,S);zones.forEach((z,i)=>{z.querySelector('em').textContent=nf(S.totals[i]);z.querySelector('span').textContent=pend[i]?(pend[i]>0?'+':'')+pend[i]:'';z.classList.toggle('lead',lead[i])});
     hub.innerHTML=`<b>${esc(GAMES[g.game].name)}</b><small>${S.over?'Partie terminée':'Manche '+((g.rounds||[]).length+1)}</small>${S.over?'':'<button class="go">Noter la manche</button>'}<button class="go alt">Carnet</button>`;
-    const ok=hub.querySelector('.go:not(.alt)');if(ok)ok.onclick=()=>{g.rounds.push(pend.slice());pend=sides.map(()=>0);save();paint();if(compute(g).over)sortir()};
+    const ok=hub.querySelector('.go:not(.alt)');let sur=false;if(ok)ok.onclick=()=>{if(!pend.some(Boolean)&&!sur){sur=true;toast('Aucun point entré. Touche encore pour noter 0 à tout le monde.',3500);return}g.rounds.push(pend.slice());pend=sides.map(()=>0);save();paint();if(compute(g).over)sortir()};
     hub.querySelector('.alt').onclick=sortir}
   paint()}
 
@@ -1276,14 +1310,15 @@ function gameView(){
       <div class="keys">${Array.from({length:13},(_,v)=>`<button class="key ${v===0?'miss':''}" data-act="quille" data-v="${v}" aria-label="${v===0?'Raté':v}">${v===0?'Raté':v}</button>`).join('')}</div>
       <p class="muted small">Une seule quille tombée : son numéro. Plusieurs : le nombre de quilles.</p></section>`;
   }else{
-    body=`${boardTiles(g,S)}<section class="card stack"><h2 class="sec">Grille</h2>${yamsTable(g,S,true)}<p class="muted small">Touchez une case pour noter les points. Une case barrée vaut 0.</p></section>`;
+    body=`${boardTiles(g,S)}<section class="card stack"><h2 class="sec">Grille</h2>${yamsTable(g,S,true)}<p class="muted small">Touche une case pour noter les points. Une case barrée vaut 0.</p></section>`;
   }
   const peutAnnuler=(g.rounds||g.throws||[]).length||g.histo&&g.histo.length;
+  if(!S.over&&UI.fete===g.id)UI.fete=null;
   if(S.over&&UI.fete!==g.id){UI.fete=g.id;const noms=S.winners.map(w=>sideName(g,w));const tot=sidesOf(g).map((_,s)=>[sideName(g,s),S.totals[s]]);setTimeout(()=>celebrer(noms,noms.length>1&&!(g.teams&&g.teams.length&&S.winners.length===1),tot),900);}
   if(S.over)actions=`<section class="card stack" style="background:var(--surface2)"><h2 class="sec">Partie terminée</h2>
     <p><span class="win">${S.winners.length>1?'Égalité : ':'Victoire : '}${esc(S.winners.map(s=>sideName(g,s)).join(', '))}</span></p>
-    <div class="row2">${g.tour&&S.winners.length>1?'<span class="small grow">Égalité : annulez la dernière saisie et jouez une manche de plus.</span>':`<button class="btn green grow" data-act="finish">${g.tour?'Reporter dans l’arbre':'Enregistrer'}</button>${g.tour?'':'<button class="btn" data-act="rematch">Revanche</button>'}`}</div></section>`;
-  return `<div class="top"><button class="icon" data-act="pause" aria-label="Retour">${ICON.back}</button><h1 class="brand ell grow">${esc(G.name)}</h1>
+    <div class="row2">${g.tour&&S.winners.length>1?'<span class="small grow">Égalité : annule la dernière saisie et joue une manche de plus.</span>':`<button class="btn green grow" data-act="finish">${g.tour?'Reporter dans l’arbre':'Enregistrer'}</button>${g.tour?'':'<button class="btn" data-act="rematch">Revanche</button>'}`}</div></section>`;
+  return `<div class="top jeu"><button class="icon" data-act="pause" aria-label="Retour">${ICON.back}</button><h1 class="brand grow jeu-titre">${esc(G.name)}</h1>
     ${regleBtn(g.game)}${peutAnnuler?'<button class="btn sm" data-act="undo">Annuler</button>':''}</div>
   <div class="main"><div id="s3">${body}${actions}</div>
     ${S.over||g.tour?'':`<button class="btn block ${UI.armed==='stop'?'armed':''}" data-act="stop">${UI.armed==='stop'?'Confirmer : terminer maintenant ?':'Terminer la partie maintenant'}</button>`}
@@ -1294,7 +1329,7 @@ function playersView(){
   if(sbUser){
     const amis=UI.liens||[];
     h+=`<section class="card stack"><h2 class="sec">Amis</h2>
-      <p class="muted small">Entrez le code d’un ami : son profil apparaît ici et dans les parties. Vos amis sont les mêmes que dans les autres applis du Tiroir.</p>
+      <p class="muted small">Entre le code d’un ami : son profil apparaît ici et dans les parties. Tes amis sont les mêmes que dans les autres applis du Tiroir.</p>
       <div class="row2"><input type="text" id="ami-code" maxlength="8" placeholder="Code de l’ami" autocomplete="off" style="flex:1;text-transform:uppercase"><button class="btn green" data-act="ajout-ami">Ajouter</button></div>
       ${amis.length?'':'<p class="muted small">Aucun ami pour l’instant.</p>'}
     </section>`;
@@ -1305,7 +1340,7 @@ function playersView(){
     <div class="swatches" role="group" aria-label="Couleur">${COLORS.map(c=>`<button class="sw-c" style="--pc:${c}" data-act="pcolor" data-c="${c}" aria-label="Couleur" aria-pressed="${UI.pcolor===c}"></button>`).join('')}</div>
     <button class="btn green block" data-act="savep">Créer le joueur</button></section>`;
   }
-  if(!DB.players.length&&!UI.addOpen)h+='<div class="card empty">Créez un joueur par personne pour suivre ses parties et ses victoires.</div>';
+  if(!DB.players.length&&!UI.addOpen)h+='<div class="card empty">Crée un joueur par personne pour suivre ses parties et ses victoires.</div>';
   h+=`<input type="search" id="p-search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off">`;
   const triees=DB.players.map(p=>({p,c:chiffres(p)})).sort((a,b)=>(b.c.games-a.c.games)||a.p.name.localeCompare(b.p.name,'fr'));
   h+='<div class="stack" id="plist">'+triees.map(({p,c})=>`<button class="card prow" data-act="player" data-id="${p.id}" data-nom="${esc(sansAccent(p.name))}">${avatar(p)}<span class="grow"><span class="pname ell" style="display:block">${esc(p.name)}${p.ext&&!p.hom?' <span class="muted small">· ami</span>':''}${p.moi&&!p.ext?' <span class="muted small">· moi</span>':''}</span><span class="pmeta">${c.games?plural(c.games,'partie')+' · '+plural(c.wins,'victoire'):'Aucune partie'}</span></span></button>`).join('')+'</div>';
@@ -1338,7 +1373,7 @@ function playerView(){
       <label class="f">Nom<input type="text" id="pn-edit" maxlength="20" value="${esc(p.name)}" autocomplete="off"></label>
       <div class="swatches" role="group" aria-label="Couleur">${COLORS.map(c=>`<button class="sw-c" style="--pc:${c}" data-act="ecolor" data-c="${c}" aria-label="Couleur" aria-pressed="${p.color===c}"></button>`).join('')}</div>
       <button class="btn green block" data-act="editp">Enregistrer</button>
-      ${sbUser?`<h3 class="opt-label">Lier ce joueur à un compte</h3><p class="muted small">Entrez le code de la personne : vos comptes deviennent amis et ce joueur prend son profil.</p>
+      ${sbUser?`<h3 class="opt-label">Lier ce joueur à un compte</h3><p class="muted small">Entre le code de la personne : vos comptes deviennent amis et ce joueur prend son profil.</p>
       <label class="f">Code du compte<input type="text" id="lien-code-j" maxlength="8" autocomplete="off" style="text-transform:uppercase"></label>
       <button class="btn block" data-act="linkcode">Lier avec ce code</button>`:''}
       ${DB.players.some(q=>q.ext)?`<label class="f">Profil d’ami lié<select id="lien-sel"><option value="">Aucun</option>${DB.players.filter(q=>q.ext).map(q=>`<option value="${q.id}" ${String(p.lien||'')===q.id?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label><button class="btn block" data-act="linkp">Enregistrer le lien</button>`:''}
@@ -1396,28 +1431,30 @@ function settingsView(){
   const sy=DB.settings.sync;
   return `<section class="card stack"><h2 class="sec">Compte et synchronisation</h2>
     ${sbUser?`<p class="small">Connecté : <b>${esc(sbUser.email||'')}</b></p>
-    <p class="muted small">Vos joueurs et vos parties sont sauvegardés en ligne et repris sur vos autres appareils. Le même compte sert pour toutes les applis du Tiroir.</p>
+    <p class="muted small">Tes joueurs et tes parties sont sauvegardés en ligne et repris sur tes autres appareils. Le même compte sert pour toutes les applis du Tiroir.</p>
     <button class="btn green block" data-act="sync">Synchroniser maintenant</button>
-    <button class="btn block" data-act="acc-out">Se déconnecter</button>`
+    <button class="btn block" data-act="acc-out">Se déconnecter</button>
+    <button class="btn block danger" data-act="acc-suppr">Supprimer mon compte</button>`
     :codeAttendu()?`<p class="small">E-mail envoyé à <b>${esc(codeAttendu())}</b>. Il contient un code à recopier ici.</p>
     <button class="btn green block" data-act="acc-code">Entrer mon code</button>
     <button class="btn block" data-act="acc-autre">Changer d’adresse</button>`
-    :`<p class="muted small">Le compte est optionnel. Il sauvegarde vos parties en ligne et les retrouve sur vos autres appareils. Aucune donnée n’est vendue. Sans compte, tout reste sur ce téléphone.</p>
-    <label class="f">Adresse e-mail<input type="email" id="acc-mail" autocomplete="email" placeholder="vous@exemple.fr"></label>
+    :`<p class="muted small">Le compte est optionnel. Il sauvegarde tes parties en ligne et les retrouve sur tes autres appareils. Aucune donnée n’est vendue. Sans compte, tout reste sur ce téléphone.</p>
+    <label class="f">Adresse e-mail<input type="email" id="acc-mail" autocomplete="email" placeholder="toi@exemple.fr"></label>
     <button class="btn green block" data-act="acc-login">Recevoir mon code de connexion</button>`}
     <p class="muted small" id="acc-status">${sy.last?'Dernière synchronisation : '+dateFmt(sy.last):'Jamais synchronisé.'}</p>
+    <a class="lien-c" href="confidentialite.html">Confidentialité : ce qui est enregistré, et où</a>
   </section>
   ${sbUser?`<section class="card stack"><h2 class="sec">Amis et partage</h2>
-    <button class="tog" data-act="partage" aria-pressed="${!!UI.partage}"><span><span class="opt-label">Partager mon historique avec mes amis</span><span class="opt-sub">Désactivé : vos amis ne voient que vos statistiques simples</span></span><span class="sw"></span></button>
-    <div><span class="opt-label">Votre code</span><p style="font:900 1.6rem/1.2 var(--f-display);letter-spacing:.08em">${esc(UI.monCode||'…')}</p><p class="muted small">Donnez ce code à un ami pour qu’il vous ajoute.</p></div>
+    <button class="tog" data-act="partage" aria-pressed="${!!UI.partage}"><span><span class="opt-label">Partager mon historique avec mes amis</span><span class="opt-sub">Désactivé : tes amis ne voient que tes statistiques simples</span></span><span class="sw"></span></button>
+    <div><span class="opt-label">Ton code</span><p style="font:900 1.6rem/1.2 var(--f-display);letter-spacing:.08em">${esc(UI.monCode||'…')}</p><p class="muted small">Donne ce code à un ami pour qu’il t’ajoute.</p></div>
     ${(UI.liens||[]).length?(UI.liens||[]).map(l=>`<div class="row2"><span class="grow small">${esc(l.label)}</span><button class="btn sm" data-act="delier" data-id="${esc(l.uid)}">Retirer</button></div>`).join(''):'<p class="muted small">Aucun ami pour l’instant.</p>'}
   </section>`:''}
   ${themeCard()}
   <section class="card stack"><h2 class="sec">Stockage</h2>
-    <p class="small">${UI.persisted===true?'<b class="win">Protégé</b> : le navigateur ne videra pas les données de l’appli.':UI.persisted===false?'<b style="color:var(--ochre)">Non protégé</b> : le navigateur peut effacer les données s’il manque de place (surtout sur iPhone si l’appli n’est pas ouverte pendant des semaines).':'Le navigateur ne permet pas de vérifier la protection des données.'}</p>
-    ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoutez l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
+    <p class="small">${UI.persisted===true?'<b class="win">Protégé</b> : le navigateur ne videra pas les données de l’appli.':UI.persisted===false?'<b class="ocre">Non protégé</b> : le navigateur peut effacer les données s’il manque de place (surtout sur iPhone si l’appli n’est pas ouverte pendant des semaines).':'Le navigateur ne permet pas de vérifier la protection des données.'}</p>
+    ${UI.persisted===false?'<button class="btn sm" data-act="persist">Demander la protection</button><p class="muted small">Sur iPhone, ajoute l’appli à l’écran d’accueil : c’est ce qui protège le mieux les données.</p>':''}
   </section>
-  ${estInstallee()?'':`<section class="card stack"><h2 class="sec">Installer l’appli</h2><p class="muted small">Ajoutez l’appli à l’écran d’accueil : elle s’ouvre comme une application et marche hors connexion.</p><button class="btn green block" data-act="installer">Installer l’appli</button></section>`}
+  ${estInstallee()?'':`<section class="card stack"><h2 class="sec">Installer l’appli</h2><p class="muted small">Ajoute l’appli à l’écran d’accueil : elle s’ouvre comme une application et marche hors connexion.</p><button class="btn green block" data-act="installer">Installer l’appli</button></section>`}
   <a class="card prow" href="https://tiroirdeshabitudes.com/carnet/?appli=scores" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="grow"><b>Le Carnet</b><span class="pmeta" style="display:block">Règles détaillées et idées de jeux</span></span><span aria-hidden="true">›</span></a>
   ${TIROIR}<p class="muted small" style="text-align:center">Score de jeux, version ${APP_VERSION}</p>`;
 }
@@ -1427,12 +1464,11 @@ addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.re
 function chord(){if(!audio||audio.state!=='running')return;const t=audio.currentTime+1.1;
  [[174.61,.03],[261.63,.025],[329.63,.025],[392,.025],[440,.02],[87.31,.12],[43.65,.08]].forEach(([fr,v])=>{const o=audio.createOscillator(),g=audio.createGain();o.type=fr>100?'triangle':'sine';o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+3.6);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+3.7)})}
 function fete(title,name,scores){document.querySelector('.fete')?.remove();const f=document.createElement('div');f.className='fete';f.setAttribute('role','status');
- f.innerHTML=`<svg viewBox="0 0 96 96" aria-hidden="true">${['#ef4f3b','#ffd84d','#5b8def','#2fb380'].map((c,i)=>`<circle class="o" cx="48" cy="48" r="42" style="--w:${c};--t:${1.2+i*.25}s"/>`).join('')}<circle class="a" cx="48" cy="48" r="42"/><path d="M26 62l-5-30 16 13 11-20 11 20 16-13-5 30z"/></svg><h2>${title}</h2><div class="nom">${esc(name)}</div><div class="cards">${(scores||[]).map(([n,v,dec,unit],i)=>`<div style="--t:${1.85+i*.15}s"><b data-v="${v}" data-d="${dec||0}" data-u="${unit||''}">0</b><span>${esc(n)}</span></div>`).join('')}</div><small>Touchez pour continuer</small>`;
+ f.innerHTML=`<svg viewBox="0 0 96 96" aria-hidden="true">${['#ef4f3b','#ffd84d','#5b8def','#2fb380'].map((c,i)=>`<circle class="o" cx="48" cy="48" r="42" style="--w:${c};--t:${1.2+i*.25}s"/>`).join('')}<circle class="a" cx="48" cy="48" r="42"/><path d="M26 62l-5-30 16 13 11-20 11 20 16-13-5 30z"/></svg><h2>${title}</h2><div class="nom">${esc(name)}</div><div class="cards">${(scores||[]).map(([n,v,dec,unit],i)=>`<div style="--t:${1.85+i*.15}s"><b data-v="${v}" data-d="${dec||0}" data-u="${unit||''}">0</b><span>${esc(n)}</span></div>`).join('')}</div><small>Touche pour continuer</small>`;
  document.body.append(f);const t0=performance.now();
  f.querySelectorAll('[data-v]').forEach((b,k)=>{const step=()=>{const x=calm()?1:Math.min(1,Math.max(0,(performance.now()-t0-1850-k*150)/800));b.textContent=(b.dataset.v*(1-Math.pow(1-x,3))).toFixed(+b.dataset.d).replace('.',',')+b.dataset.u;if(x<1&&f.isConnected)requestAnimationFrame(step)};step()});
  f.onclick=()=>{if(performance.now()-t0<900)return;f.classList.add('out');setTimeout(()=>f.remove(),350)};
  chord();try{navigator.vibrate&&navigator.vibrate([90,60,90,60,180])}catch(e){}}
-const RULES={"Score libre":{"r":["Ajoutez les joueurs ou les équipes.","À chaque manche, entrez les points de chacun (le bouton ± permet les points négatifs).","Fixez un objectif ou arrêtez quand vous voulez : le meilleur total gagne."],"a":""},"Tarot":{"r":["Le preneur doit réaliser assez de points selon ses bouts : 56 sans bout, 51 avec un, 41 avec deux, 36 avec trois.","Contrats : petite, garde, garde sans, garde contre (points multipliés par 1, 2, 4 ou 6).","Score de la donne : 25 + l’écart de points, multiplié par le contrat, plus les primes (petit au bout, poignée, chelem).","Le preneur gagne ou perd ce score contre chaque défenseur : la somme de la donne fait 0. À 5 joueurs, il partage avec l’appelé."],"a":"Entrez les points de chaque joueur pour la donne : la somme fait normalement 0 (le preneur gagne ce que perdent les autres)."},"Belote":{"r":["Deux équipes de deux, 32 cartes, l’atout est choisi à la donne.","Une donne vaut 162 points (152 de cartes et 10 de der), plus 20 pour la belote-rebelote.","L’équipe qui a pris doit faire plus de la moitié des points, sinon elle est « dedans » : l’autre équipe marque les 162.","Partie en 1000 points (ou 501, à régler dans l’objectif)."],"a":""},"Coinche":{"r":["Deux équipes de deux. On annonce un contrat (80, 90… 160 ou capot) et une couleur d’atout.","L’équipe qui annonce doit atteindre son contrat. « Coinche » double les points, « surcoinche » les quadruple.","Contrat réussi : l’équipe marque ses points et son contrat. Contrat chuté : l’autre équipe marque 160 et le contrat.","Partie en 2000 points, ou ce que vous fixez dans l’objectif."],"a":""},"Skyjo":{"r":["Chaque joueur a 12 cartes face cachée, de −2 à 12.","À son tour, on pioche puis on échange ou on retourne une carte. Trois cartes identiques dans une colonne sont défaussées.","Quand un joueur a tout retourné, les autres jouent un dernier tour. S’il n’a pas le plus petit score de la manche, ses points sont doublés.","Fin dès qu’un joueur atteint 100 : le plus petit total gagne."],"a":"Pensez à doubler les points de celui qui a fini la manche s’il n’a pas le plus petit score."},"Yams":{"r":["Cinq dés, jusqu’à trois lancers par tour en gardant les dés voulus.","À chaque tour, on remplit une case de la grille, ou on la barre à 0.","En haut : la somme des dés de la valeur. Bonus de 35 si le haut atteint 63.","Brelan, carré, chance : somme des dés. Full 25, petite suite 30, grande suite 40, Yams 50."],"a":""},"Uno":{"r":["Posez une carte de même couleur ou de même valeur. Les cartes spéciales font piocher, passer ou changer le sens.","Dites « Uno » quand il vous reste une carte.","Le premier à vider sa main marque les cartes des autres : chiffres à leur valeur, +2, inversion et passe 20, jokers 50.","Le premier à 500 points gagne."],"a":"Le gagnant de la manche marque la valeur des cartes restées en main des autres. Les autres marquent 0."},"Rami":{"r":["Formez des combinaisons : suites de même couleur, ou brelans et carrés de même valeur.","Pour poser la première fois, il faut souvent au moins 51 points.","Quand un joueur a fini, les autres comptent leurs cartes restantes en pénalités.","Fin quand quelqu’un atteint l’objectif : le plus petit total gagne."],"a":""},"6 qui prend !":{"r":["Chacun choisit une carte en secret, puis on les place dans l’ordre croissant sur 4 rangées.","La 6e carte d’une rangée fait ramasser les 5 premières.","Chaque carte ramassée vaut ses têtes de bœuf.","Fin dès qu’un joueur atteint 66 : le moins de têtes gagne."],"a":""},"Mölkky":{"r":["Renversez les quilles avec le bâton. Une seule quille tombée : son numéro. Plusieurs : le nombre de quilles.","Il faut atteindre 50 points pile. Au-delà, on redescend à 25.","Trois lancers ratés de suite : éliminé.","L’appli applique ces règles toute seule : entrez simplement chaque lancer."],"a":""},"Pétanque":{"r":["Chaque équipe lance ses boules au plus près du cochonnet.","À la fin de la mène, seule l’équipe la mieux placée marque : un point par boule plus proche que la meilleure boule adverse.","La première équipe à 13 points gagne."],"a":""},"Président":{"r":["Le premier à se débarrasser de ses cartes devient président, le dernier « trou du cul ».","On pose une ou plusieurs cartes de même valeur, plus fortes que celles du joueur précédent.","À la donne suivante, les perdants donnent leurs meilleures cartes aux gagnants.","Comptez par exemple 3 points au président, 2 au vice-président, 1 au neutre, 0 aux autres."],"a":"Par exemple : 3 points au président, 2 au vice-président, 1 au neutre, 0 aux autres."},"Papayoo":{"r":["Les cartes de la couleur Payoo (1 à 20) valent leur valeur. Le Papayoo, désigné par le dé, vaut 40.","On joue des plis : celui qui ramasse prend les points des cartes du pli.","Chaque manche, notez les points ramassés.","Le plus petit total à la fin gagne."],"a":""},"Dutch":{"r":["Chacun a 4 cartes face cachée et n’en regarde que deux au départ.","À son tour, on pioche et on échange une carte. Certaines cartes ont des pouvoirs.","Quand on pense avoir le moins de points, on annonce « Dutch » : les autres jouent un dernier tour.","Si l’annonceur n’a pas le plus petit total, il prend une pénalité. Fin à 100, le plus bas gagne."],"a":""},"Dame de pique":{"r":["On joue des plis en suivant la couleur demandée.","Chaque cœur ramassé vaut 1 point, la dame de pique 13.","Ramasser tous les cœurs et la dame donne 26 points à chacun des autres.","Fin à 100 points : le plus petit total gagne."],"a":"Chaque cœur ramassé vaut 1 point, la dame de pique 13. Celui qui ramasse tout donne 26 points à chacun des autres."},"Wizard":{"r":["À chaque manche, on distribue une carte de plus.","Chacun annonce combien de plis il va faire.","Pari juste : 20 points + 10 par pli. Pari faux : −10 par pli d’écart.","Le meilleur total à la fin de la dernière manche gagne."],"a":"Pari juste : 20 points + 10 par pli. Pari faux : −10 par pli d’écart."},"Barbu":{"r":["Quand il donne, chaque joueur choisit à son tour l’un des sept contrats, dans l’ordre qu’il veut.","Contrats en pénalité : pas de plis, pas de cœurs, pas de dames, pas de roi de cœur (le barbu), pas le dernier pli.","Contrats positifs : la réussite et la salade (tout à la fois), selon les variantes.","Notez les points de chaque contrat : le meilleur total final gagne."],"a":"Entrez les points de chaque joueur par contrat, en négatif pour les pénalités."},"Mille Bornes":{"r":["Atteignez 1000 kilomètres en posant des cartes Bornes.","Les attaques (feu rouge, panne, accident…) bloquent les adversaires. Les parades et les bottes protègent.","En fin de manche : les kilomètres parcourus et les primes (bottes, coups fourrés, voyage achevé…).","Partie en 5000 points."],"a":""},"Flip 7":{"r":["Retournez des cartes une à une, ou arrêtez-vous pour garder vos points.","Deux cartes de même valeur : vous perdez les points de la manche.","Sept valeurs différentes (Flip 7) : 15 points de bonus et fin de la manche.","Le premier à 200 points gagne."],"a":""},"Golf":{"r":["Chacun a 4 ou 6 cartes face cachée et cherche le plus petit total.","À son tour, on pioche et on échange une carte. Deux cartes identiques dans une colonne s’annulent.","On joue neuf manches, les neuf « trous ».","Le plus petit total gagne."],"a":""},"Rummikub":{"r":["Posez des suites de même couleur ou des groupes de même nombre.","Première pose : au moins 30 points. Ensuite, on peut réorganiser les tuiles de la table.","Le premier qui vide son chevalet gagne la manche.","Il marque la somme des tuiles restantes des autres, qui la notent en négatif. Un joker restant vaut 30."],"a":"Le gagnant de la manche marque la somme des tuiles restantes des autres ; chacun des autres la note en négatif."},"Qwirkle":{"r":["Posez des tuiles en ligne : même couleur ou même forme, sans doublon.","Une ligne rapporte un point par tuile.","Compléter une ligne de 6 (un Qwirkle) donne 6 points de bonus, soit 12 en tout.","Le premier qui vide sa main gagne 6 points de bonus. Le meilleur total gagne."],"a":"Une manche = un tour de table. Un Qwirkle rapporte 12 points."},"Triominos":{"r":["Posez une tuile triangulaire en accordant les chiffres des côtés qui se touchent.","Une tuile rapporte la somme de ses trois chiffres.","Bonus pour un pont, un hexagone ou un double hexagone.","Le premier qui vide sa main marque un bonus et les points des tuiles des autres. Partie en 400."],"a":""},"Dominos":{"r":["Posez un domino qui a le même nombre que l’un des bouts de la chaîne.","Si vous ne pouvez pas jouer, vous piochez ou vous passez.","Quand un joueur a tout posé, les autres comptent les points de leurs dominos.","Fin à 100 : le plus petit total gagne."],"a":""},"Catan":{"r":["Récoltez des ressources selon le dé et construisez routes, colonies et villes.","Colonie 1 point, ville 2 points.","Route la plus longue et armée la plus puissante : 2 points chacune. Certaines cartes développement valent 1 point.","Le premier à 10 points gagne."],"a":"Notez les points gagnés ou perdus au fil de la partie (colonies, villes, route la plus longue…)."},"Splendor":{"r":["Prenez des jetons de pierres précieuses pour acheter des cartes de développement.","Les cartes donnent des bonus permanents et parfois des points de prestige.","Les nobles rejoignent le joueur qui a assez de bonus, et apportent 3 points.","Quand un joueur atteint 15 points, on finit le tour : le meilleur total gagne."],"a":""},"Les Aventuriers du Rail":{"r":["Prenez des cartes Wagon pour poser vos trains sur les routes.","Une route rapporte des points selon sa longueur : 1, 2, 4, 7, 10 ou 15.","À la fin, chaque objectif réussi rapporte ses points, chaque objectif raté les fait perdre.","Le plus long chemin continu rapporte 10 points de bonus."],"a":"Une manche pour les trajets posés, une pour les objectifs (en négatif s’ils sont ratés), une pour le plus long chemin."},"Kingdomino":{"r":["Construisez un royaume de 5 × 5 cases autour de votre château.","Chaque domaine (zone d’un même terrain) rapporte sa taille multipliée par son nombre de couronnes.","On compte à la fin : entrez le score de chaque royaume.","Le meilleur total gagne."],"a":"Entrez une seule manche avec le score de chaque royaume, ou une manche par type de terrain."},"Time’s Up":{"r":["Des équipes de deux et des cartes avec des noms à faire deviner.","Manche 1 : on peut tout dire, sauf le mot. Manche 2 : un seul mot. Manche 3 : on mime seulement.","Chaque carte devinée rapporte un point à l’équipe.","Les mêmes cartes servent aux trois manches : le meilleur total gagne."],"a":""},"Pictionary":{"r":["Un joueur dessine un mot et son équipe doit le deviner avant la fin du sablier.","Pas de lettres ni de chiffres dans le dessin.","Chaque mot deviné rapporte un point à l’équipe.","Le meilleur total gagne."],"a":""},"Dobble":{"r":["Deux cartes ont toujours un seul symbole en commun.","Le premier qui le trouve et le nomme gagne la carte, selon le mini-jeu.","Notez les cartes gagnées à chaque mini-jeu.","Le meilleur total gagne."],"a":""},"Quiz et blind test":{"r":["Posez les questions ou passez les extraits musicaux.","Bonne réponse : un point, ou un par élément trouvé (titre, artiste) en blind test.","Jouez seul ou en équipes.","Le meilleur total gagne."],"a":""},"Palet":{"r":["Lancez vos palets au plus près du maître, le petit palet posé sur la planche.","À la fin de la mène, l’équipe la mieux placée marque un point par palet plus proche que le meilleur adverse.","Un palet tombé de la planche ne compte pas.","Partie en 12 points."],"a":""},"Cornhole":{"r":["Lancez vos sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."],"a":"3 points dans le trou, 1 sur la planche. À chaque manche, seul celui qui a le plus marque la différence."},"Scrabble":{"r":["Formez des mots sur la grille avec vos 7 lettres.","Un mot rapporte la valeur de ses lettres, avec les cases lettre ou mot compte double ou triple.","Poser ses 7 lettres d’un coup rapporte 50 points de bonus.","À la fin, chacun retire la valeur de ses lettres restantes."],"a":"Une manche = un tour de table. À la fin, retirez les lettres restantes avec une manche négative."}};
 function celebrer(noms,egalite,scores){fete(egalite?'Égalité':'Victoire',noms.join(' & '),scores)}
 // Petite pluie de confettis pour le gagnant
 function confettis(){
@@ -1446,6 +1482,16 @@ function confettis(){
 // Vue affichée : on garde la position de défilement tant qu'on reste sur la même vue
 const vueCle=()=>[UI.screen||'',UI.porte||'',UI.tab,UI.playerId||'',UI.matchId||'',UI.setup?UI.setup.game:''].join('|');
 let derniereVue=null,dernierePos=null;
+// L'écran reste allumé tant qu'une partie est affichée
+let veille=null,veilleVoulue=false;
+function garderAllume(oui){
+  veilleVoulue=oui;
+  try{
+    if(oui&&!veille&&navigator.wakeLock)navigator.wakeLock.request('screen').then(v=>{if(!veilleVoulue){v.release();return;}veille=v;v.addEventListener('release',()=>{if(veille===v)veille=null;});}).catch(()=>{});
+    if(!oui&&veille){veille.release();veille=null;}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)garderAllume(UI.screen==='game'&&!!DB.current);});
 function render(){
   const ae=document.activeElement,keep=ae&&ae.id&&ae.tagName==='INPUT'?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
   const ancien=$app.querySelector('.main'),defil=ancien?ancien.scrollTop:0,cle=vueCle(),memeVue=cle===derniereVue;
@@ -1467,7 +1513,9 @@ function render(){
   const nouveau=$app.querySelector('.main');poserOnglets();if(nouveau&&memeVue)nouveau.scrollTop=defil;
   if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}filtrer(el);}}
   if($('boxes'))branchLudo();
+  garderAllume(UI.screen==='game'&&!!DB.current);
   glisser();
+  bientotRetour();
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.pion').forEach(p=>p.style.left=p.dataset.to+'%')));
 }
 function poserOnglets(){
@@ -1492,44 +1540,163 @@ function ouvrirFond(html,label,key,siFond){
   const f=document.createElement('div');f.className='overlay';f.dataset.k=key||'';
   f.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(label)}">${html}</div>`;
   document.body.appendChild(f);requestAnimationFrame(()=>f.classList.add('open'));
-  f.addEventListener('click',ev=>{if(ev.target===f){if(siFond)siFond();fermerFond(f);}});
+  f.addEventListener('click',ev=>{if(ev.target!==f||f.dataset.garde)return;if(siFond)siFond();fermerFond(f);});
   return f;
 }
 function fermerFond(f){if(!f)return;f.classList.remove('open');setTimeout(()=>f.remove(),200);}
-function saisieManche(){
-  const g=DB.current,n=sidesOf(g).length;
-  const f=ouvrirFond(`<h2>Manche ${(g.rounds||[]).length+1}</h2>
+/* ---------- Calcul de la donne : tarot, belote, coinche ---------- */
+const BOUTS=[56,51,41,36];
+const signe=v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v));
+// Chaque calcul rend les points de chaque camp, une phrase d'explication et, à la belote, les points gardés pour la donne suivante
+function calculTarot(g,d){
+  const n=g.players.length,cible=BOUTS[d.bouts],reussi=d.pts>=cible,sens=reussi?1:-1;
+  // Un demi-point compte pour un point, en faveur du camp qui gagne
+  const ecart=Math.ceil(Math.abs(d.pts-cible)),coef={petite:1,garde:2,sans:4,contre:6}[d.contrat];
+  const petit={non:0,attaque:10,defense:-10}[d.petit];
+  const v=(sens*(25+ecart)+petit)*coef+sens*({non:0,simple:20,double:30,triple:40}[d.poignee])+({non:0,annonce:400,surprise:200,rate:-200}[d.chelem]);
+  const seul=n<5||d.appele===-1||d.appele===d.preneur;
+  const pts=g.players.map((_,i)=>i===d.preneur?v*(seul?n-1:2):!seul&&i===d.appele?v:-v);
+  return {pts,txt:reussi?(ecart?'Contrat réussi de '+ecart:'Contrat réussi, juste'):'Contrat chuté de '+ecart};
+}
+function calculBelote(g,d,reserve=0){
+  const p=d.preneur,a=1-p,pts=[0,0],bel=[0,0];if(d.belote>=0)bel[d.belote]=20;
+  const cartes=d.capot===p?[252,0]:d.capot===a?[0,252]:[d.pts,162-d.pts];
+  const tp=cartes[0]+bel[p],ta=cartes[1]+bel[a];
+  if(tp===ta){pts[a]=ta;return {pts,txt:'Litige : '+tp+' points sont gardés pour les gagnants de la donne suivante',reserve:reserve+tp};}
+  const reussi=tp>ta;
+  if(reussi){pts[p]=tp;pts[a]=ta;}else{pts[p]=bel[p];pts[a]=(d.capot===a?252:162)+bel[a];}
+  pts[reussi?p:a]+=reserve;
+  return {pts,txt:(reussi?'Contrat réussi':'Dedans')+(reserve?', avec les '+reserve+' points du litige':''),reserve:0};
+}
+function calculCoinche(g,d){
+  const p=d.preneur,a=1-p,pts=[0,0],bel=[0,0];if(d.belote>=0)bel[d.belote]=20;
+  const cartes=d.capot===p?[250,0]:d.capot===a?[0,250]:[d.pts,162-d.pts],fois={non:1,coinche:2,surcoinche:4}[d.coinche];
+  const reussi=d.contrat===250?d.capot===p:cartes[0]+bel[p]>=d.contrat;
+  if(reussi){pts[p]=(cartes[0]+d.contrat)*fois;pts[a]=fois>1?0:cartes[1];}
+  else pts[a]=(160+d.contrat)*fois;
+  pts[p]+=bel[p];pts[a]+=bel[a];
+  return {pts:d.arrondi?pts.map(x=>Math.round(x/10)*10):pts,txt:reussi?'Contrat réussi':'Contrat chuté'};
+}
+const camps=g=>sidesOf(g).map((_,s)=>[s,sideName(g,s)]);
+const CALCUL={
+  tarot:{fn:calculTarot,max:91,demi:true,defaut:()=>({preneur:null,appele:null,contrat:'garde',bouts:null,pts:null,petit:'non',poignee:'non',chelem:'non'}),
+    champs:g=>[['preneur','Preneur',camps(g)],...(g.players.length===5?[['appele','Avec',[...camps(g),[-1,'Personne']]]]:[]),
+      ['contrat','Contrat',[['petite','Petite'],['garde','Garde'],['sans','Garde sans'],['contre','Garde contre']]],['bouts','Bouts du preneur',[[0,'0'],[1,'1'],[2,'2'],[3,'3']]]],
+    points:d=>'Points du preneur'+(d.bouts===null?'':' (il en faut '+BOUTS[d.bouts]+')'),
+    plus:['Primes',()=>[['petit','Petit au bout',[['non','Non'],['attaque','Pour le preneur'],['defense','Pour la défense']]],['poignee','Poignée',[['non','Non'],['simple','Simple'],['double','Double'],['triple','Triple']]],['chelem','Chelem',[['non','Non'],['annonce','Annoncé, réussi'],['surprise','Réussi sans l’annoncer'],['rate','Annoncé, raté']]]]],
+    note:'Total sur 91. Le calcul suit la règle habituelle : 25 plus l’écart, multiplié par le contrat.'},
+  belote:{fn:calculBelote,max:162,defaut:()=>({preneur:null,pts:null,belote:-1,capot:-1}),
+    champs:g=>[['preneur','Qui a pris ?',camps(g)],['belote','Belote-rebelote',[[-1,'Personne'],...camps(g)]],['capot','Capot (tous les plis)',[[-1,'Non'],...camps(g)]]],
+    points:()=>'Points de l’équipe qui a pris, avec le dix de der',
+    note:'Total sur 162. Les 20 points de la belote s’ajoutent tout seuls.'},
+  coinche:{fn:calculCoinche,max:162,defaut:g=>({preneur:null,contrat:null,coinche:'non',pts:null,belote:-1,capot:-1,arrondi:!!(g.opts&&g.opts.arrondi)}),
+    champs:g=>[['preneur','Qui a annoncé ?',camps(g)],['contrat','Contrat',[...[80,90,100,110,120,130,140,150,160].map(v=>[v,String(v)]),[250,'Capot']]],['coinche','Coinché ?',[['non','Non'],['coinche','Coinché'],['surcoinche','Surcoinché']]],
+      ['belote','Belote-rebelote',[[-1,'Personne'],...camps(g)]],['capot','Tous les plis pour une équipe ?',[[-1,'Non'],...camps(g)]]],
+    points:()=>'Points de l’équipe qui a annoncé, avec le dix de der',
+    plus:['Façon de compter',()=>[['arrondi','Arrondir à la dizaine',[[false,'Non'],[true,'Oui']]]]],
+    note:'Réussi : ses points et le contrat. Chuté : 160 et le contrat pour l’autre équipe. Coinché double le total, surcoinché le quadruple, et seul le camp gagnant marque.'}
+};
+const complet=(g,d)=>{const C=CALCUL[g.game];return C.champs(g).every(([k])=>d[k]!==null)&&(d.capot>=0||(d.pts!==null&&d.pts>=0&&d.pts<=C.max))};
+// Les donnes calculées se suivent : corriger la première peut changer la réserve d'un litige plus loin
+function recalculer(g){
+  const C=CALCUL[g.game];if(!C||!g.det)return;
+  let reserve=0;
+  g.rounds.forEach((_,i)=>{const d=g.det[i];if(!d){reserve=0;return;}const r=C.fn(g,d,reserve);g.rounds[i]=r.pts;reserve=r.reserve||0;});
+}
+function reserveAvant(g,i){let reserve=0;for(let k=0;k<i;k++){const d=g.det&&g.det[k];reserve=d?CALCUL[g.game].fn(g,d,reserve).reserve||0:0;}return reserve;}
+function enregistrerManche(g,i,pts,d){
+  g.rounds=g.rounds||[];g.rounds[i]=pts;
+  if(CALCUL[g.game]){g.det=g.det||[];while(g.det.length<i)g.det.push(null);g.det[i]=d||null;recalculer(g);}
+  UI.brouillon=null;save();if(compute(g).over)toast('Objectif atteint');render();
+}
+function retirerManche(g,i){g.rounds.splice(i,1);if(g.det)g.det.splice(i,1);recalculer(g);UI.brouillon=null;save();render();toast('Manche '+(i+1)+' supprimée');}
+/* Noter une manche, ou corriger celle du rang i. Une saisie quittée sans « Annuler » est gardée et revient à l'ouverture suivante */
+function noterManche(i){
+  const g=DB.current;if(!g||g.mode!=='manches')return;
+  const r=g.rounds||[],corrige=i!==undefined&&i<r.length,rang=corrige?i:r.length;
+  const b=UI.brouillon&&UI.brouillon.g===g.id&&UI.brouillon.i===rang&&UI.brouillon.corrige===corrige?UI.brouillon:null;
+  const auto=b?!!b.d:!!CALCUL[g.game]&&(!corrige||!!(g.det&&g.det[rang]));
+  if(auto)saisieCalcul(g,rang,corrige,b&&b.d);else saisieManche(g,rang,corrige,b&&b.v);
+}
+const piedManche=corrige=>`<button class="btn primary block" data-e="ok">${corrige?'Enregistrer la correction':'Valider la manche'}</button>
+    ${corrige?'<button class="btn block danger" data-e="suppr">Supprimer cette manche</button>':''}`;
+function boutonSupprimer(f,b,g,rang){
+  if(b.dataset.sur){fermerFond(f);retirerManche(g,rang);return;}
+  b.dataset.sur='1';b.classList.add('armed');b.textContent='Confirmer la suppression ?';
+}
+function saisieCalcul(g,rang,corrige,brouillon){
+  const C=CALCUL[g.game],d=Object.assign(C.defaut(g),corrige?g.det&&g.det[rang]:null,brouillon);
+  const ligne=([k,l,o])=>`<div class="ch" data-ch="${k}"><b id="ch-${k}">${l}</b><div class="opts" role="group" aria-labelledby="ch-${k}">${o.map(([v,t],j)=>`<button type="button" data-f="${k}" data-j="${j}">${esc(t)}</button>`).join('')}</div></div>`;
+  const listes=()=>[...C.champs(g),...(C.plus?C.plus[1](g):[])];
+  const f=ouvrirFond(`<h2>${corrige?'Corriger la manche':'Manche'} ${rang+1}</h2>
+    <div class="champs">${C.champs(g).map(ligne).join('')}
+    <label class="f" id="c-lab"><span></span><input type="text" inputmode="${C.demi?'decimal':'numeric'}" id="c-pts" autocomplete="off" value="${d.pts===null?'':String(d.pts).replace('.',',')}"></label>
+    ${C.plus?`<details${C.plus[1](g).some(([k])=>d[k]!==C.defaut(g)[k])?' open':''}><summary>${C.plus[0]}</summary><div class="champs">${C.plus[1](g).map(ligne).join('')}</div></details>`:''}</div>
+    <div class="bilan" id="c-bilan" role="status"></div>
+    ${piedManche(corrige)}
+    <button class="btn block" data-e="main">Entrer les points à la main</button>
+    <button class="btn block" data-e="non">Annuler</button><p class="muted small">${esc(C.note)}</p>`,'Points de la donne','manche');
+  f.dataset.garde='1';
+  const champ=f.querySelector('#c-pts');
+  const peindre=()=>{
+    listes().forEach(([k,,o])=>f.querySelectorAll(`[data-f="${k}"]`).forEach((b,j)=>b.setAttribute('aria-pressed',String(o[j][0]===d[k]))));
+    f.querySelector('#c-lab span').textContent=C.points(d);f.querySelector('#c-lab').hidden=d.capot>=0;
+    const b=f.querySelector('#c-bilan');
+    if(complet(g,d)){const x=C.fn(g,d,reserveAvant(g,rang));b.innerHTML=`<b>${esc(x.txt)}</b>${x.pts.map((v,s)=>`<div><span class="ell">${esc(sideName(g,s))}</span><b>${signe(v)}</b></div>`).join('')}`;}
+    else b.textContent=d.pts!==null&&(d.pts<0||d.pts>C.max)?'Les points vont de 0 à '+C.max+'.':'Les points de chacun s’affichent ici dès que tout est rempli.';
+  };
+  const change=()=>{UI.brouillon={g:g.id,i:rang,corrige,d};peindre();};
+  champ.addEventListener('input',()=>{const t=champ.value.trim().replace(',','.');d.pts=/^\d+(\.5?)?$/.test(t)&&(C.demi||/^\d+$/.test(t))?Number(t):t===''?null:-1;change();});
+  f.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target===champ){ev.preventDefault();f.querySelector('[data-e="ok"]').click();}});
+  f.addEventListener('click',ev=>{
+    const o=ev.target.closest('[data-f]');
+    if(o){d[o.dataset.f]=listes().find(([k])=>k===o.dataset.f)[2][o.dataset.j][0];change();return;}
+    const b=ev.target.closest('[data-e]');if(!b)return;
+    if(b.dataset.e==='non'){UI.brouillon=null;fermerFond(f);}
+    else if(b.dataset.e==='main'){UI.brouillon=null;fermerFond(f);saisieManche(g,rang,corrige);}
+    else if(b.dataset.e==='suppr')boutonSupprimer(f,b,g,rang);
+    else if(!complet(g,d))toast('Il manque une réponse ou les points');
+    else{if(g.game==='coinche')g.opts.arrondi=d.arrondi;fermerFond(f);enregistrerManche(g,rang,C.fn(g,d,reserveAvant(g,rang)).pts,d);}
+  });
+  peindre();
+}
+function saisieManche(g,rang,corrige,brouillon){
+  const avant=brouillon||(corrige?g.rounds[rang].map(String):[]);
+  const f=ouvrirFond(`<h2>${corrige?'Corriger la manche':'Manche'} ${rang+1}</h2>
     ${sidesOf(g).map((_,s)=>`<div class="entry"><span class="nm"><span class="dot" style="--pc:${esc(sideColor(g,s))}"></span><span class="ell">${esc(sideName(g,s))}</span></span>
-      <button class="sg" data-e="sg" data-s="${s}" aria-label="Changer le signe">±</button>
-      <input type="text" inputmode="numeric" data-s="${s}" placeholder="0" aria-label="Points de ${esc(sideName(g,s))}"></div>`).join('')}
+      <button class="sg" data-e="sg" data-s="${s}" aria-label="Changer le signe des points de ${esc(sideName(g,s))}">±</button>
+      <input type="text" inputmode="numeric" data-s="${s}" placeholder="0" value="${esc(avant[s]||'')}" autocomplete="off" aria-label="Points de ${esc(sideName(g,s))}"></div>`).join('')}
     <div class="jetons">${[[-5,'#6b5847'],[1,'#0d5670'],[5,'#a8281c'],[10,'#0f5a43'],[25,'#14284b']].map(([v,c])=>`<button class="jeton" style="--c:${c}" data-j="${v}">${v>0?'+'+v:'−5'}</button>`).join('')}</div>
-    <p class="muted small" id="e-somme"></p>
-    <button class="btn primary block" data-e="ok">Valider la manche</button>
+    <p class="muted small" id="e-somme" role="status"></p>
+    ${piedManche(corrige)}
+    ${CALCUL[g.game]?'<button class="btn block" data-e="auto">Calculer les points pour moi</button>':''}
     <button class="btn block" data-e="non">Annuler</button>`,'Saisie de la manche','manche');
-  const lire=()=>Array.from(f.querySelectorAll('input[data-s]')).map(i=>{const v=parseInt(String(i.value).replace(/[^\d-]/g,''),10);return isNaN(v)?0:v;});
-  const maj=()=>{const t=lire().reduce((a,b)=>a+b,0);f.querySelector('#e-somme').textContent=g.game==='tarot'?'Somme de la donne : '+t+(t?' (devrait faire 0)':''):'';};
+  f.dataset.garde='1';
+  const ins=[...f.querySelectorAll('input[data-s]')],nombre=v=>{const x=parseInt(String(v).replace(/−/g,'-').replace(/[^\d-]/g,''),10);return isNaN(x)?0:x;};
+  const lire=()=>ins.map(i=>nombre(i.value)),rempli=()=>ins.some(i=>/\d/.test(i.value));
+  const note=f.querySelector('#e-somme');
+  const maj=()=>{const t=lire().reduce((a,b)=>a+b,0);note.textContent=g.game==='tarot'&&rempli()?'Somme de la donne : '+t+(t?' (devrait faire 0)':''):'';UI.brouillon=ins.some(i=>i.value)?{g:g.id,i:rang,corrige,v:ins.map(i=>i.value)}:null;};
   f.addEventListener('input',maj);
-  let champ=f.querySelector('input[data-s]');
+  let champ=ins[0];
   f.addEventListener('focusin',ev=>{if(ev.target.matches('input[data-s]'))champ=ev.target;f.querySelectorAll('.entry').forEach(x=>x.classList.toggle('actif',x.contains(champ)))});
   champ.closest('.entry').classList.add('actif');
   f.addEventListener('pointerdown',ev=>{if(ev.target.closest('[data-j]'))ev.preventDefault()});
-  f.addEventListener('click',ev=>{const j=ev.target.closest('[data-j]');if(!j)return;champ.value=(parseInt(champ.value,10)||0)+Number(j.dataset.j);maj()});
   f.addEventListener('click',ev=>{
+    const j=ev.target.closest('[data-j]');if(j){champ.value=nombre(champ.value)+Number(j.dataset.j);maj();return;}
     const b=ev.target.closest('[data-e]');if(!b)return;
-    if(b.dataset.e==='sg'){const i=f.querySelector(`input[data-s="${b.dataset.s}"]`);const v=String(i.value||'').trim();i.value=v.startsWith('-')?v.slice(1):'-'+(v||'');i.focus();maj();}
-    else if(b.dataset.e==='non')fermerFond(f);
-    else if(b.dataset.e==='ok'){
-      g.rounds=g.rounds||[];g.rounds.push(lire());save();fermerFond(f);
-      const S=compute(g);if(S.over)toast('Objectif atteint');render();
-    }
+    if(b.dataset.e==='sg'){const i=ins[b.dataset.s],v=i.value.trim();i.value=v.startsWith('-')?v.slice(1):'-'+v;i.focus();maj();}
+    else if(b.dataset.e==='non'){UI.brouillon=null;fermerFond(f);}
+    else if(b.dataset.e==='auto'){UI.brouillon=null;fermerFond(f);saisieCalcul(g,rang,corrige);}
+    else if(b.dataset.e==='suppr')boutonSupprimer(f,b,g,rang);
+    else if(!rempli()){note.textContent='Entre les points d’au moins un joueur. Pour une manche sans point, tape 0.';champ.focus();}
+    else{fermerFond(f);enregistrerManche(g,rang,lire());}
   });
   f.addEventListener('keydown',ev=>{
-    if(ev.key!=='Enter')return;ev.preventDefault();
-    const ins=Array.from(f.querySelectorAll('input[data-s]')),i=ins.indexOf(ev.target);
-    if(i>=0&&i<ins.length-1)ins[i+1].focus();else f.querySelector('[data-e="ok"]').click();
+    const i=ins.indexOf(ev.target);
+    if(ev.key!=='Enter'||i<0)return;ev.preventDefault();
+    if(i<ins.length-1)ins[i+1].focus();else f.querySelector('[data-e="ok"]').click();
   });
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>champ.focus(),50);
-  void n;
 }
 function saisieYams(s,k){
   const g=DB.current,def=YAMS.find(y=>y[0]===k),fixe=def[2];
@@ -1546,7 +1713,7 @@ function saisieYams(s,k){
     if(a==='non'){fermerFond(f);return;}
     g.grids[s]=g.grids[s]||{};
     if(a==='vide')delete g.grids[s][k];
-    else if(a==='val'){const v=parseInt(f.querySelector('#y-val').value,10);if(isNaN(v)||v<0){toast('Entrez un nombre');return;}g.grids[s][k]=v;}
+    else if(a==='val'){const v=parseInt(f.querySelector('#y-val').value,10);if(isNaN(v)||v<0){toast('Entre un nombre');return;}g.grids[s][k]=v;}
     else g.grids[s][k]=Number(a);
     g.histo=g.histo||[];g.histo.push({s,k,av:actuel});
     save();fermerFond(f);render();
@@ -1573,13 +1740,14 @@ function recordMatch(){
   if(g.mode==='molkky')m.throws=g.throws;
   if(g.mode==='yams')m.grids=g.grids;
   DB.matches=DB.matches.filter(x=>x.id!==m.id);DB.matches.unshift(m);DB.current=null;
-  if(g.tour&&DB.tournoi&&S.winners.length===1){const x=DB.tournoi.tree[g.tour.r][g.tour.i];avancer(g.tour.r,g.tour.i,S.winners[0]===0?x.a:x.b);}
+  // Le tournoi a pu avancer sur un autre appareil : on ne reporte que dans le même arbre, et une seule fois
+  if(g.tour&&DB.tournoi&&DB.tournoi.id===g.tour.id&&S.winners.length===1){const x=DB.tournoi.tree[g.tour.r][g.tour.i];if(x.w===null){avancer(g.tour.r,g.tour.i,S.winners[0]===0?x.a:x.b);DB.tournoiLe=Date.now();}}
   changed();
   return m;
 }
 function undo(){
   const g=DB.current;if(!g)return;
-  if(g.mode==='manches'&&g.rounds.length)g.rounds.pop();
+  if(g.mode==='manches'&&g.rounds.length){g.rounds.pop();if(g.det)g.det.length=Math.min(g.det.length,g.rounds.length);}
   else if(g.mode==='molkky'&&g.throws.length)g.throws.pop();
   else if(g.mode==='yams'&&g.histo&&g.histo.length){const h=g.histo.pop();if(h.av===undefined)delete g.grids[h.s][h.k];else g.grids[h.s][h.k]=h.av;}
   g.ended=false;save();render();
@@ -1610,7 +1778,7 @@ const SB_URL='https://hixtbrwowdwakgfgfudy.supabase.co';
 const SB_KEY='sb_publishable_KYvGRMUD-PLFOS8tV37jYw_qSRP4pxc';
 let sb=null,sbUser=null,syncTimer=null,syncing=false,accBusy=false;
 async function getSB(){
-  if(!sb){const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(SB_URL,SB_KEY);}
+  if(!sb){const m=await import('./vendor/supabase.js');sb=m.createClient(SB_URL,SB_KEY);}
   return sb;
 }
 function setAccStatus(t){const el=document.getElementById('acc-status');if(el)el.textContent=t;}
@@ -1623,6 +1791,20 @@ function versCloud(m){
   const nom=id=>{const x=player(id);return x?x.name:null;};
   return Object.assign({},m,{players:m.players.map(p=>map[p.id]?Object.assign({},p,{id:map[p.id],name:nom(map[p.id])||p.name}):p),winners:m.winners.map(w=>map[w]||w)});
 }
+// Rangement et tournoi voyagent dans une ligne à part, sans nom : les anciennes versions l'ignorent et les amis ne la reçoivent pas
+const LIGNE_REGLAGES='_reglages';
+const tournoiValide=t=>!!t&&!!GAMES[t.game]&&Array.isArray(t.entrants)&&Array.isArray(t.tree)&&t.tree.length>0&&t.tree.every(Array.isArray);
+function fusionReglages(d){
+  const s=DB.settings,noms=l=>(Array.isArray(l)?l:[]).filter(k=>BK[k]);
+  const ici=s.rangeLe||0,la=Number(d&&d.rangeLe)||0;
+  if(la&&!ici&&favoris().length){s.favoris=[...new Set([...noms(d.favoris),...favoris()])];s.ordre=noms(d.ordre);s.rangeLe=Date.now();}
+  else if(la>ici){s.favoris=noms(d.favoris);s.ordre=noms(d.ordre);s.rangeLe=la;}
+  else if(!ici&&((s.favoris||[]).length||(s.ordre||[]).length))s.rangeLe=Date.now();
+  const tl=Number(d&&d.tournoiLe)||0,tournoi=d&&tournoiValide(d.tournoi)?d.tournoi:null;
+  if(DB.tournoi&&!DB.tournoiLe&&!tournoi)DB.tournoiLe=Date.now();
+  else if(tl>(DB.tournoiLe||0)){DB.tournoi=tournoi;DB.tournoiLe=tl;}
+  return {rangeLe:s.rangeLe||0,favoris:s.favoris||[],ordre:s.ordre||[],tournoiLe:DB.tournoiLe||0,tournoi:DB.tournoi||null};
+}
 async function syncNow(manual){
   if(!sbUser||syncing)return;
   if(!navigator.onLine){if(manual)toast('Pas de connexion');return;}
@@ -1632,7 +1814,9 @@ async function syncNow(manual){
     const {data:lk,error:ek}=await c.from('flechettes_liens').select('lie_id').eq('user_id',me);
     if(ek)throw ek;
     const linked=(lk||[]).map(r=>r.lie_id);
-    const rows=[];
+    const {data:reg,error:er}=await c.from('scores_donnees').select('data').eq('user_id',me).eq('id',LIGNE_REGLAGES).maybeSingle();
+    if(er)throw er;
+    const rows=[{user_id:me,kind:'joueur',id:LIGNE_REGLAGES,data:fusionReglages(reg&&reg.data),deleted:false,updated_at:now}];
     for(const p of DB.players.filter(p=>!p.ext)){
       const data={id:p.id,name:p.name,color:p.color,upd:p.upd||0,moi:!!p.moi,lien:p.lien||null};
       if(p.moi){const s=statsFor(p.id);data.stats={games:s.games,wins:s.wins};}
@@ -1650,7 +1834,7 @@ async function syncNow(manual){
       if(!page||page.length<1000)break;
     }
     const del={},own={players:[],matches:[]};
-    for(const r of data||[]){if(r.deleted)del[r.id]=Date.now();else if(r.kind==='joueur')own.players.push(r.data);else own.matches.push(r.data);}
+    for(const r of data||[]){if(r.id===LIGNE_REGLAGES)continue;if(r.deleted)del[r.id]=Date.now();else if(r.kind==='joueur')own.players.push(r.data);else own.matches.push(r.data);}
     DB.players=DB.players.filter(p=>!p.ext);DB.matches=DB.matches.filter(m=>!m.ext);
     const res=mergeData({players:own.players,matches:own.matches,deleted:del});
     const {data:amis,error:e3}=await c.rpc('scores_amis');
@@ -1688,8 +1872,8 @@ const estIos=()=>/iPhone|iPod/.test(navigator.userAgent)||estIpad();
 const navInterne=()=>/FBAN|FBAV|Instagram|Line\/|GSA\/|Snapchat|LinkedInApp/.test(navigator.userAgent);
 const partageEnHaut=()=>estIpad()||/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
 function guideIos(){
-  if(navInterne())return '<p style="margin:0">Cette page est ouverte dans une autre appli. Ouvrez-la d’abord dans Safari : touchez le menu ⋯ puis « Ouvrir dans Safari ».</p>';
-  return '<ol class="guide-ios"><li><span class="n">1</span><span>Touchez le bouton <b>Partager</b> <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> '+(partageEnHaut()?'en haut à droite':'en bas de l’écran')+'.</span></li><li><span class="n">2</span><span>Faites défiler et touchez <b>« Sur l’écran d’accueil »</b> <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>.</span></li><li><span class="n">3</span><span>Touchez <b>Ajouter</b> : l’appli apparaît sur votre écran d’accueil.</span></li></ol>';
+  if(navInterne())return '<p style="margin:0">Cette page est ouverte dans une autre appli. Ouvre-la d’abord dans Safari : touche le menu ⋯ puis « Ouvrir dans Safari ».</p>';
+  return '<ol class="guide-ios"><li><span class="n">1</span><span>Touche le bouton <b>Partager</b> <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> '+(partageEnHaut()?'en haut à droite':'en bas de l’écran')+'.</span></li><li><span class="n">2</span><span>Fais défiler et touche <b>« Sur l’écran d’accueil »</b> <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>.</span></li><li><span class="n">3</span><span>Touche <b>Ajouter</b> : l’appli apparaît sur ton écran d’accueil.</span></li></ol>';
 }
 function flecheIos(parent){
   if(navInterne())return;
@@ -1710,10 +1894,10 @@ function codeAttendu(){
 function oublierCode(){try{localStorage.removeItem(CODE_CLE);}catch(e){}}
 function erreurConnexion(e){
   const c=(e&&e.code)||'';
-  if(c==='otp_expired')return 'Ce code n’est pas le bon, ou il a expiré. Vérifiez-le, ou demandez un nouvel e-mail.';
-  if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||(e&&e.status===429))return 'Trop de demandes à la suite. Attendez une minute, puis réessayez.';
+  if(c==='otp_expired')return 'Ce code n’est pas le bon, ou il a expiré. Vérifie-le, ou demande un nouvel e-mail.';
+  if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||(e&&e.status===429))return 'Trop de demandes à la suite. Attends une minute, puis réessaie.';
   if(c==='email_address_invalid'||c==='validation_failed')return 'Cette adresse e-mail n’est pas valable.';
-  if(!navigator.onLine)return 'Pas de réseau pour l’instant. Réessayez une fois connecté à Internet.';
+  if(!navigator.onLine)return 'Pas de réseau pour l’instant. Réessaie une fois connecté à Internet.';
   return 'Connexion impossible : '+((e&&e.message)||'réseau');
 }
 async function envoyerConnexion(m){
@@ -1725,8 +1909,8 @@ async function envoyerConnexion(m){
 function fenetreCode(){
   const m=codeAttendu();
   if(DEMANDE_INSTALL||sbUser||!m||document.querySelector('.overlay[data-k=code]'))return;
-  const f=ouvrirFond(`<h2>Entrez votre code</h2>
-    <p class="muted small" style="margin:0">E-mail envoyé à <b>${esc(m)}</b>. ${estIos()&&estInstallee()?'Recopiez ici le code qu’il contient. Son lien, lui, s’ouvrirait dans Safari.':'Recopiez ici le code qu’il contient, ou ouvrez son lien sur cet appareil.'}</p>
+  const f=ouvrirFond(`<h2>Entre ton code</h2>
+    <p class="muted small" style="margin:0">E-mail envoyé à <b>${esc(m)}</b>. ${estIos()&&estInstallee()?'Recopie ici le code qu’il contient. Son lien, lui, s’ouvrirait dans Safari.':'Recopie ici le code qu’il contient, ou ouvre son lien sur cet appareil.'}</p>
     <form class="stack" novalidate>
       <input type="text" id="c-code" class="champ-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="Code reçu" aria-label="Code reçu par e-mail" aria-describedby="c-note">
       <p class="small" id="c-note" role="alert" style="margin:0"></p>
@@ -1740,7 +1924,7 @@ function fenetreCode(){
     ev.preventDefault();
     if(go.disabled)return;
     const code=champ.value.replace(/\D/g,'');
-    if(code.length<6){note.textContent='Recopiez tous les chiffres du code.';champ.focus();return;}
+    if(code.length<6){note.textContent='Recopie tous les chiffres du code.';champ.focus();return;}
     go.disabled=true;note.textContent='Vérification…';
     try{
       const c=await getSB();
@@ -1774,11 +1958,11 @@ function connexionFaite(){
 function showWelcome(){
   if(DEMANDE_INSTALL)return;
   if(sbUser||reporte('scores-welcome-reporte')||document.querySelector('.overlay'))return;
-  const f=ouvrirFond(`<h2>Gardez vos parties sur tous vos appareils</h2>
-    <ul class="muted small" style="margin:0;padding-left:18px"><li>Vos joueurs et l’historique des parties</li><li>Les parties jouées avec vos amis, chez chacun</li></ul>
+  const f=ouvrirFond(`<h2>Garde tes parties sur tous tes appareils</h2>
+    <ul class="muted small" style="margin:0;padding-left:18px"><li>Tes joueurs et l’historique des parties</li><li>Les parties jouées avec tes amis, chez chacun</li></ul>
     <p class="muted small">Connexion par e-mail, sans mot de passe. Gratuit, et l’appli marche aussi sans compte.</p>
-    <label class="f">Votre nom de joueur<input type="text" id="w-nom" maxlength="20" autocomplete="nickname" placeholder="Votre prénom ou pseudo"></label>
-    <label class="f">Adresse e-mail<input type="email" id="w-mail" autocomplete="email" placeholder="vous@exemple.fr"></label>
+    <label class="f">Ton nom de joueur<input type="text" id="w-nom" maxlength="20" autocomplete="nickname" placeholder="Ton prénom ou pseudo"></label>
+    <label class="f">Adresse e-mail<input type="email" id="w-mail" autocomplete="email" placeholder="toi@exemple.fr"></label>
     <button class="btn green block" data-w="go">Recevoir mon code</button>
     <p class="muted small" id="w-note"></p>
     <button class="btn block" data-w="later">Plus tard</button>`,'Connexion','welcome',()=>reporter('scores-welcome-reporte'));
@@ -1786,8 +1970,8 @@ function showWelcome(){
     const b=ev.target.closest('[data-w]');if(!b)return;
     if(b.dataset.w==='later'){reporter('scores-welcome-reporte');fermerFond(f);return;}
     const note=f.querySelector('#w-note'),m=(f.querySelector('#w-mail').value||'').trim(),nom=validName(f.querySelector('#w-nom').value);
-    if(!nom){note.textContent='Entrez votre nom de joueur';return;}
-    if(!/^\S+@\S+\.\S+$/.test(m)){note.textContent='Entrez une adresse e-mail valable';return;}
+    if(!nom){note.textContent='Entre ton nom de joueur';return;}
+    if(!/^\S+@\S+\.\S+$/.test(m)){note.textContent='Entre une adresse e-mail valable';return;}
     try{localStorage.setItem('scores-pseudo-attente',nom);}catch(e){}
     b.disabled=true;note.textContent='Envoi…';
     try{await envoyerConnexion(m);fermerFond(f);render();fenetreCode();}
@@ -1800,9 +1984,9 @@ function afficherInstall(force){
   if(!force&&(reporte('scores-install-reporte')||document.querySelector('.overlay')))return;
   const iphone=!installPrompt&&estIphone();
   if(!installPrompt&&!iphone&&!force)return;
-  const texte=installPrompt?'<p class="muted small" style="margin:0">Ajoutez l’appli sur l’écran d’accueil pour l’ouvrir en un geste, même hors connexion.</p>'
+  const texte=installPrompt?'<p class="muted small" style="margin:0">Ajoute l’appli sur l’écran d’accueil pour l’ouvrir en un geste, même hors connexion.</p>'
     :iphone?guideIos()
-    :'<p class="muted small" style="margin:0">Dans le menu ⋮ du navigateur, choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Après une désinstallation, le navigateur peut mettre un moment avant de proposer à nouveau l’installation automatiquement.</p>';
+    :'<p class="muted small" style="margin:0">Dans le menu ⋮ du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Après une désinstallation, le navigateur peut mettre un moment avant de proposer à nouveau l’installation automatiquement.</p>';
   const f=ouvrirFond(`<h2>Installer l’appli</h2>${texte}
     ${installPrompt?'<button class="btn green block" data-i="oui">Installer</button>':''}
     <button class="btn block" data-i="non">${force?'Fermer':'Plus tard'}</button>`,'Installer l’application','install',()=>reporter('scores-install-reporte'));
@@ -1825,7 +2009,7 @@ function appliquerMoi(nom){
   let q=DB.players.find(x=>!x.ext&&x.name.toLowerCase()===n.toLowerCase());
   if(!q)q=addPlayer(n);if(!q)return false;
   DB.players.forEach(x=>{if(!x.ext){const was=!!x.moi;x.moi=x.id===q.id;if(was!==x.moi)x.upd=Date.now();}});
-  changed();render();toast('Votre joueur : '+q.name);return true;
+  changed();render();toast('Ton joueur : '+q.name);return true;
 }
 // Homonymes : un joueur d'un ami qui porte le même nom qu'un de mes joueurs
 function homonymes(){
@@ -1853,8 +2037,8 @@ function proposerHomonymes(){
   if(!h)return;
   const {q,x}=h;
   const f=ouvrirFond(`<h2>Même personne ?</h2>
-    <p style="margin:0">Vous avez déjà un joueur « ${esc(q.name)} », et votre ami arrive avec un joueur du même nom.</p>
-    <p class="muted small" style="margin:0">Si c’est la même personne, les parties jouées chez vous et les siennes sont réunies dans les mêmes statistiques.</p>
+    <p style="margin:0">Tu as déjà un joueur « ${esc(q.name)} », et ton ami arrive avec un joueur du même nom.</p>
+    <p class="muted small" style="margin:0">Si c’est la même personne, les parties jouées chez toi et les siennes sont réunies dans les mêmes statistiques.</p>
     <button class="btn green block" data-n="meme">Oui, c’est la même personne</button>
     <button class="btn block" data-n="autre">Non, ce sont deux personnes</button>`,'Même personne ?','homonyme');
   f.addEventListener('click',ev=>{
@@ -1862,14 +2046,14 @@ function proposerHomonymes(){
     if(b.dataset.n==='meme'){q.lien=x.id;q.upd=Date.now();}
     else{vus.push(q.id+'|'+x.id);DB.settings.homonymes=vus;}
     marquerHomonymes();changed();render();fermerFond(f);
-    toast(b.dataset.n==='meme'?'Joueurs réunis : '+q.name:'Le joueur de votre ami s’affiche « '+x.name+' »',3500);
+    toast(b.dataset.n==='meme'?'Joueurs réunis : '+q.name:'Le joueur de ton ami s’affiche « '+x.name+' »',3500);
     setTimeout(proposerHomonymes,400);
   });
 }
 function demanderNomMoi(){
   if(document.querySelector('.overlay[data-k=nom]'))return;
-  const f=ouvrirFond(`<h2>Votre nom de joueur</h2>
-    <p class="muted small">Ce nom sera votre joueur dans l’appli. Vos parties et vos victoires seront à ce nom.</p>
+  const f=ouvrirFond(`<h2>Ton nom de joueur</h2>
+    <p class="muted small">Ce nom sera ton joueur dans l’appli. Tes parties et tes victoires seront à ce nom.</p>
     <label class="f">Nom<input type="text" id="nom-moi" maxlength="20" autocomplete="nickname"></label>
     <button class="btn green block" data-n="ok">Valider</button><button class="btn block" data-n="plus">Plus tard</button>`,'Nom de joueur','nom');
   f.addEventListener('click',ev=>{const b=ev.target.closest('[data-n]');if(!b)return;if(b.dataset.n==='plus'){fermerFond(f);return;}if(appliquerMoi(f.querySelector('#nom-moi').value))fermerFond(f);});
@@ -1905,15 +2089,15 @@ async function initAccount(){
 async function accSendLink(){
   const el=document.getElementById('acc-mail');
   const m=((el&&el.value)||'').trim();
-  if(!/^\S+@\S+\.\S+$/.test(m)){toast('Entrez une adresse e-mail valable');return;}
+  if(!/^\S+@\S+\.\S+$/.test(m)){toast('Entre une adresse e-mail valable');return;}
   if(accBusy)return;accBusy=true;setAccStatus('Envoi…');
   try{await envoyerConnexion(m);render();fenetreCode();}
   catch(e){setAccStatus(erreurConnexion(e));}
   finally{accBusy=false;}
 }
 async function accLier(code){
-  if(!sbUser){toast('Connectez-vous d’abord');return null;}
-  const k=String(code||'').trim().toUpperCase();if(!k){toast('Entrez un code');return null;}
+  if(!sbUser){toast('Connecte-toi d’abord');return null;}
+  const k=String(code||'').trim().toUpperCase();if(!k){toast('Entre un code');return null;}
   try{
     const cl=await getSB();const {data:autre,error}=await cl.rpc('flechettes_lier',{p_code:k});if(error)throw error;
     toast('Ami ajouté');while(syncing)await new Promise(r=>setTimeout(r,250));await syncNow(true);return autre;
@@ -1934,12 +2118,37 @@ async function accDelier(u){
   UI.liens=(UI.liens||[]).filter(l=>l.uid!==u);save();render();toast('Ami retiré');
 }
 async function accPartage(v){
-  try{const cl=await getSB();const {error}=await cl.from('scores_comptes').upsert({user_id:sbUser.id,partage:v});if(error)throw error;toast(v?'Historique partagé avec vos amis':'Historique privé');}
+  try{const cl=await getSB();const {error}=await cl.from('scores_comptes').upsert({user_id:sbUser.id,partage:v});if(error)throw error;toast(v?'Historique partagé avec tes amis':'Historique privé');}
   catch(e){UI.partage=!v;render();toast('Réglage impossible : '+(e.message||'erreur'),3500);}
 }
 async function accSignOut(){
   try{const c=await getSB();await c.auth.signOut();}catch(e){}
   sbUser=null;DB.players=DB.players.filter(p=>!p.ext);DB.matches=DB.matches.filter(m=>!m.ext);UI.liens=[];save();render();toast('Déconnecté. Les parties restent sur cet appareil.');
+}
+// Le compte est commun aux applis du Tiroir : le supprimer efface aussi les données en ligne des deux autres
+function supprimerCompte(){
+  if(!sbUser)return;
+  const f=ouvrirFond(`<h2>Supprimer mon compte</h2>
+    <p style="margin:0">Ton compte <b>${esc(sbUser.email||'')}</b> sert à toutes les applis du Tiroir des Habitudes. Le supprimer efface aussi ce que <b>Séances poids du corps et Fléchettes</b> ont enregistré en ligne.</p>
+    <p class="muted small" style="margin:0">Tes amis ne verront plus ton profil. Les parties gardées sur cet appareil restent ici. C’est définitif.</p>
+    <p class="small" id="s-note" role="alert" style="margin:0"></p>
+    <button class="btn block danger" data-s="oui">Supprimer définitivement</button>
+    <button class="btn block" data-s="non">Garder mon compte</button>`,'Supprimer mon compte','suppr');
+  f.addEventListener('click',async ev=>{
+    const b=ev.target.closest('[data-s]');if(!b)return;
+    if(b.dataset.s==='non'){fermerFond(f);return;}
+    const note=f.querySelector('#s-note');b.disabled=true;note.textContent='Suppression…';
+    try{
+      while(syncing)await new Promise(r=>setTimeout(r,200));
+      clearTimeout(syncTimer);
+      const c=await getSB(),{error}=await c.rpc('delete_my_account');if(error)throw error;
+      // La session n'existe plus côté serveur : on l'oublie seulement ici
+      try{await c.auth.signOut({scope:'local'});}catch(e){}
+      sbUser=null;UI.monCode=null;UI.partage=false;UI.liens=[];
+      DB.players=DB.players.filter(p=>!p.ext);DB.matches=DB.matches.filter(m=>!m.ext);DB.settings.sync.last=0;
+      save();fermerFond(f);render();toast('Ton compte est supprimé. Tes parties restent sur cet appareil.',4000);
+    }catch(e){note.textContent=navigator.onLine?'Suppression impossible : '+((e&&e.message)||'réseau'):'Pas de réseau pour l’instant. Réessaie une fois connecté à Internet.';b.disabled=false;}
+  });
 }
 
 /* ---------- Événements ---------- */
@@ -1950,7 +2159,7 @@ $app.addEventListener('click',e=>{
   if(UI.armed&&!['abandon','delp','delm','stop','findtour'].includes(a))UI.armed=null;
   switch(a){
     case 'tab':if(UI.tab===el.dataset.k)UI.porte=null;UI.tab=el.dataset.k;UI.addOpen=false;if(UI.tab==='reglages'){const avant=UI.persisted;checkPersist(false).then(()=>{if(UI.persisted!==avant)render()})}render();break;
-    case 'persist':checkPersist(true).then(()=>{toast(UI.persisted?'Données protégées':'Le navigateur a refusé, ajoutez l’appli à l’écran d’accueil');render();});break;
+    case 'persist':checkPersist(true).then(()=>{toast(UI.persisted?'Données protégées':'Le navigateur a refusé, ajoute l’appli à l’écran d’accueil');render();});break;
     case 'filtre':UI.filtre=el.dataset.k;if($('boxes'))animerEtageres(render);else render();break;
     case 'regles':ouvrirRegles(el.dataset.k);break;
     case 'hjeu':UI.histJeu=el.dataset.k;render();break;
@@ -1964,7 +2173,7 @@ $app.addEventListener('click',e=>{
     case 'seat':{if(Date.now()<noClick)break;const s=UI.setup.sel,i=Number(el.dataset.i),w=UI.setup.swap;if(w===null)UI.setup.swap=i;else{if(w===i)s.splice(i,1);else [s[i],s[w]]=[s[w],s[i]];UI.setup.swap=null;}glisserSieges(render);break;}
     case 'tournoi':UI.screen='tournoi';render();break;
     case 'duel':jouerMatch(Number(el.dataset.r),Number(el.dataset.i));break;
-    case 'findtour':if(arm('findtour')){if(DB.current&&DB.current.tour)DB.current=null;DB.tournoi=null;save();UI.screen=null;render();}break;
+    case 'findtour':if(arm('findtour')){if(DB.current&&DB.current.tour)DB.current=null;DB.tournoi=null;tournoiChange();UI.screen=null;render();}break;
     case 'table':tableMode();break;
     case 'cible':{const o=UI.setup.opts;let i=PAS_CIBLE.indexOf(o.cible);if(i<0)i=0;i=Math.max(0,Math.min(PAS_CIBLE.length-1,i+Number(el.dataset.d)));o.cible=PAS_CIBLE[i];render();break;}
     case 'bas':UI.setup.opts.bas=!UI.setup.opts.bas;render();break;
@@ -1976,7 +2185,8 @@ $app.addEventListener('click',e=>{
     case 'resume':UI.screen='game';render();break;
     case 'abandon':if(arm('abandon')){DB.current=null;save();render();}break;
     case 'pause':UI.screen=DB.current&&DB.current.tour?'tournoi':null;UI.tab='jouer';render();break;
-    case 'manche':saisieManche();break;
+    case 'manche':noterManche();break;
+    case 'corriger':noterManche(Number(el.dataset.i));break;
     case 'quille':{const g=DB.current,S=compute(g);g.throws.push({s:S.cur,v:Number(el.dataset.v)});save();const S2=compute(g);if(S2.out[S.cur]&&!S.out[S.cur])toast(sideName(g,S.cur)+' est éliminé');render();break;}
     case 'ycell':saisieYams(Number(el.dataset.s),el.dataset.k);break;
     case 'undo':undo();break;
@@ -1996,7 +2206,7 @@ $app.addEventListener('click',e=>{
     case 'back-players':UI.screen=null;UI.tab='joueurs';render();break;
     case 'ecolor':{const p=player(UI.playerId);const v=document.getElementById('pn-edit').value;p.color=el.dataset.c;p.upd=Date.now();changed();render();document.getElementById('pn-edit').value=v;break;}
     case 'editp':{const p=player(UI.playerId),n=validName(document.getElementById('pn-edit').value);
-      if(!n){toast('Entrez un nom');break;}
+      if(!n){toast('Entre un nom');break;}
       if(DB.players.some(q=>q.id!==p.id&&(q.brut||q.name).toLowerCase()===n.toLowerCase())){toast('Ce nom existe déjà');break;}
       p.name=n;p.upd=Date.now();changed();toast('Joueur enregistré');render();break;}
     case 'delp':
@@ -2006,7 +2216,7 @@ $app.addEventListener('click',e=>{
     case 'match':UI.matchId=el.dataset.id;UI.screen='match';render();break;
     case 'back-hist':UI.screen=null;UI.tab='historique';render();break;
     case 'delm':{const dm=DB.matches.find(m=>m.id===UI.matchId);
-      if(dm&&dm.ext){toast('Seules vos propres parties peuvent être supprimées');break;}
+      if(dm&&dm.ext){toast('Seules tes propres parties peuvent être supprimées');break;}
       if(arm('delm')){DB.deleted[UI.matchId]=Date.now();DB.matches=DB.matches.filter(m=>m.id!==UI.matchId);changed();UI.screen=null;UI.tab='historique';render();}
       break;}
     case 'sync':syncNow(true);break;
@@ -2016,6 +2226,7 @@ $app.addEventListener('click',e=>{
     case 'acc-code':fenetreCode();break;
     case 'acc-autre':changerAdresse();break;
     case 'acc-out':accSignOut();break;
+    case 'acc-suppr':supprimerCompte();break;
     case 'partage':{const v=!UI.partage;UI.partage=v;render();accPartage(v);break;}
     case 'delier':accDelier(el.dataset.id);break;
     case 'ajout-ami':{const inp=document.getElementById('ami-code');accLier(inp?inp.value:'').then(u=>{if(u&&inp)inp.value='';render();});break;}
@@ -2309,6 +2520,56 @@ function infiltre(t){VOIX='maitre';const s=solo(),again=()=>launch(infiltre);how
   distribuer(s,names,i=>`<p>${esc(names[i])}, ton mot est</p><h2 class="role">${paire[i===qui?1:0]}</h2><p>Ne le dis pas.</p>`,parler)},4,10,5)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(A.classList.contains('on'))close();else if($('veil').classList.contains('on'))shut()}});
 if(DEMANDE_INSTALL)$('splash').remove();else{$('splash').onclick=()=>$('splash').remove();setTimeout(()=>{const s=$('splash');if(s)s.remove()},1900);}
+/* ---------- Touche « retour » du téléphone : elle remonte d'un écran au lieu de fermer l'appli ---------- */
+// Même principe que dans Séances : une entrée d'historique par écran ouvert au-dessus de l'accueil.
+let bientotRetour=()=>{};
+(()=>{
+  const fenetres=()=>[...document.querySelectorAll('.overlay.open')];
+  const boite=()=>$('veil').classList.contains('on')&&!document.querySelector('#veil .lid.folding');
+  function profondeur(){
+    let n=0;
+    if(UI.screen==='game')n=1+(UI.porte?1:0)+(DB.current&&DB.current.tour?1:0);
+    else if(UI.screen==='setup'||UI.screen==='tournoi')n=1+(UI.porte?1:0);
+    else if(UI.screen)n=2;
+    else n=UI.tab!=='jouer'||UI.porte?1:0;
+    return n+(document.querySelector('.fete:not(.out)')?1:0)+(A.classList.contains('on')?1:0)+($('tmode').classList.contains('on')?1:0)+(boite()?1:0)+fenetres().length;
+  }
+  // Ferme ce qui est devant, avec les mêmes effets que le bouton de l'écran
+  function reculer(){
+    const fete=document.querySelector('.fete:not(.out)'),f=fenetres().pop();
+    if(fete)fete.remove();
+    else if(f){if(f.dataset.garde)fermerFond(f);else f.click();}
+    else if(A.classList.contains('on'))close();
+    else if($('tmode').classList.contains('on'))$('tmode').querySelector('.hub .alt').click();
+    else if(boite()){if(busy)$('veil').classList.remove('on','dim');else shut();}
+    else if(UI.screen==='game'){UI.screen=DB.current&&DB.current.tour?'tournoi':null;UI.tab='jouer';render();}
+    else if(UI.screen){UI.screen=null;render();}
+    else if(UI.tab!=='jouer'){UI.tab='jouer';UI.porte=null;render();}
+    else if(UI.porte){UI.porte=null;render();}
+  }
+  let pose=(history.state&&history.state.niveau)||0,attente=false,prevu=0,secours=0;
+  function accorder(){
+    if(attente)return;
+    const n=profondeur();
+    if(n<pose){
+      attente=true;history.go(n-pose);
+      // Sans réponse du navigateur, on repart de ce que dit l'historique
+      clearTimeout(secours);secours=setTimeout(()=>{attente=false;pose=(history.state&&history.state.niveau)||0;},800);
+      return;
+    }
+    while(pose<n)history.pushState({niveau:++pose},'');
+  }
+  bientotRetour=()=>{clearTimeout(prevu);prevu=setTimeout(accorder,60);};
+  addEventListener('popstate',e=>{
+    pose=(e.state&&e.state.niveau)||0;
+    if(attente){attente=false;clearTimeout(secours);bientotRetour();return;}
+    for(let i=0;i<8&&profondeur()>pose;i++)reculer();
+    bientotRetour();
+  });
+  document.addEventListener('click',()=>bientotRetour());
+  new MutationObserver(()=>bientotRetour()).observe(document.body,{childList:true});
+})();
+
 load();
 render();
 checkPersist(false);
