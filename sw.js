@@ -1,7 +1,7 @@
 // Service worker : l'appli fonctionne hors ligne après la première visite.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous (scores-v2, v3...),
 // sinon les téléphones gardent l'ancienne version en cache.
-const CACHE = 'scores-v29';
+const CACHE = 'scores-v30';
 const VOIX = 'scores-voix-2'; // voix enregistrées : gardées d'une version à l'autre (changer si un fichier change)
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png'];
