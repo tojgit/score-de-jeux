@@ -1,0 +1,74 @@
+// Une donne complète de Belote, racontée. Les plis, les gagnants et les points sont calculés ; les textes sont écrits pour cette donne.
+(function(){
+const FA="VPAXRD87".replace("P","9"),FN="AXRDV987",PA={V:20,9:14,A:11,X:10,R:4,D:3},PN={A:11,X:10,R:4,D:3,V:2};
+const cartes=[];for(const s of"SHDC")for(const v of"789VDRXA")cartes.push(v+s);
+const valeur=(c,a)=>(c[1]===a?PA:PN)[c[0]]||0;
+const force=(c,a,d)=>c[1]===a?200-FA.indexOf(c[0]):c[1]===d?100-FN.indexOf(c[0]):0;
+const trier=(l,a)=>[...l].sort((x,y)=>"HSDC".indexOf(x[1])-"HSDC".indexOf(y[1])||(x[1]===a?FA:FN).indexOf(x[0])-(y[1]===a?FA:FN).indexOf(y[0]));
+const jeu5=[["RH","DH","9H","8D","VD"],["AD","AC","7S","7D","XC"],["XH","8S","AS","DD","9S"],["7C","8C","RS","9C","8H"]];
+const jeu3=[["VS","XD"],["RD","9D","RC"],["VC","XS","DC"],["AH","DS","7H"]];
+const s={mains:[[],[],[],[]],pli:[],tas:[[],[]],pioche:[...cartes],retourne:null,points:[0,0],dit:null,actif:null,atout:null,preneur:null,gagnant:null,valeurs:false,compte:false};
+const copie=(pause)=>Object.assign(JSON.parse(JSON.stringify(s)),{pause});
+const lie=t=>t.replace(/ ([:;?!»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
+const etapes=[];let chap="",images=[];
+const vue=(chg={},pause)=>{Object.assign(s,chg);images.push(copie(pause))};
+const etape=(titre,texte,question)=>{etapes.push({chap,titre:lie(titre),texte:lie(texte.map(t=>/^<div/.test(t)?t:`<p>${t}</p>`).join("")),images,question});images=[];s.dit=null};
+const donner=(p,l)=>{s.pioche=s.pioche.filter(c=>!l.includes(c));s.mains[p].push(...l);vue({},300)};
+const maitre=()=>s.pli.reduce((a,b)=>force(b[1],s.atout,s.pli[0][1][1])>force(a[1],s.atout,s.pli[0][1][1])?b:a)[0];
+// Le pli reste sur la table pendant qu’on l’explique ; il est ramassé au début de l’étape suivante
+const vider=()=>{if(s.gagnant===null)return;s.tas[s.gagnant%2].push(...s.pli.map(x=>x[1]));Object.assign(s,{pli:[],gagnant:null})};
+const joue=(p,c,dit)=>{if(s.gagnant!==null){vider();vue({dit:null},600)}if(!s.mains[p].includes(c))throw Error(c);s.mains[p]=s.mains[p].filter(x=>x!==c);s.pli.push([p,c]);vue({actif:p,dit:dit?[p,dit]:null},dit?1100:780)};
+const plis=[];
+const ramasse=()=>{const g=maitre(),der=s.mains.every(m=>!m.length)?10:0,pts=s.pli.reduce((t,x)=>t+valeur(x[1],s.atout),0)+der;plis.push({pli:JSON.parse(JSON.stringify(s.pli)),g,pts});
+  s.points[g%2]+=pts;vue({gagnant:g,actif:g,dit:null})};
+
+chap="La donne";
+vue();etape("Quatre joueurs, deux équipes",["Tu joues avec Josiane, assise en face de toi. Gérard et Karim sont tes adversaires.","Il y a 32 cartes, du 7 à l’as, et c’est Karim qui distribue."]);
+for(const [a,b] of [[0,3],[3,5]])for(const p of[2,3,0,1])donner(p,jeu5[p].slice(a,b));
+etape("Cinq cartes chacun",["Karim donne 3 cartes puis 2, en commençant à sa droite. On tourne dans le sens inverse des aiguilles d’une montre.","Tu ne vois que tes cartes. <b>L’œil, en haut à droite,</b> montre les autres mains."]);
+s.pioche=s.pioche.filter(c=>c!=="VH");vue({retourne:"VH"});
+etape("Une carte se retourne",["C’est le valet de cœur. Il propose donc le <b>cœur comme atout</b> : la couleur qui bat toutes les autres."]);
+chap="L’atout";
+vue({actif:2,dit:[2,"Je passe"]},1200);vue({actif:3,dit:[3,"Je passe"]},1200);vue({actif:0,dit:null});
+etape("Chacun parle à son tour",["Josiane et Gérard n’ont presque pas de cœur : ils passent. C’est à toi.","Tu as le roi, la dame et le 9 de cœur, et le valet est au milieu. Très belle main !"]);
+s.mains[0].push("VH");vue({actif:0,retourne:null,preneur:0,atout:"H",dit:[0,"Je prends !"]});
+etape("Tu prends",["Le valet est à toi, et le cœur devient l’atout. En échange, ton équipe s’engage à faire <b>plus de points que l’autre</b>.","Si tout le monde avait passé, un second tour aurait permis de choisir une autre couleur."]);
+vue({actif:null},200);for(const p of[2,3,0,1])donner(p,jeu3[p]);
+etape("Huit cartes en main",["Karim donne le reste : 3 cartes à chacun, mais 2 seulement à toi, puisque tu as déjà pris le valet."]);
+const ligne=(t,o,P,or)=>`<i>${t}</i>`+[...o].map(v=>`<b${or&&or.includes(v)?' class="or"':""}>${{X:"10",A:"As"}[v]||v}<small>${P[v]||0}</small></b>`).join("");
+vue({valeurs:true});etape("À l’atout, l’ordre change",["De la plus forte carte à la plus faible, avec ses points. À l’atout, le valet et le 9 passent devant l’as.",`<div class="pa-ordre">${ligne("Atout",FA,PA,"V9")}${ligne("Autres",FN,PN)}</div>`]);s.valeurs=false;
+
+chap="Les plis";
+joue(2,"AS");joue(3,"DS");vue({actif:0});
+etape("Josiane pose la première carte",["Elle est à droite du donneur, donc elle commence. Elle demande du pique, et Gérard en a.","<b>À toi : touche la carte que tu joues.</b>"],{carte:"VS",long:"Tu as un pique, le valet : tu dois le jouer.",non:()=>"Tu as un pique, le valet : tu dois le jouer."});
+joue(0,"VS");joue(1,"7S");ramasse();
+etape("On fournit la couleur demandée",["Tu avais un pique, il fallait le jouer. Karim aussi. L’as est le plus fort : Josiane gagne le pli pour ton équipe.","Il vaut 16 points : 11 pour l’as, 3 pour la dame, 2 pour le valet."]);
+joue(2,"8S");joue(3,"RS");vue({actif:0});
+etape("Et sans pique ?",["Celle qui gagne un pli commence le suivant. Josiane rejoue pique, Gérard passe devant avec le roi, et tu n’as plus de pique.","<b>Quelle carte joues-tu ?</b>"],{carte:"DH",long:"Non : sans pique, et avec un adversaire qui gagne le pli, tu dois jouer un atout.",non:c=>c[1]==="H"?"C’est permis, mais dommage : un atout plus modeste suffit ici. Regarde la dame.":"Non : sans pique, et avec un adversaire qui gagne le pli, tu dois jouer un atout."});
+joue(0,"DH","Belote !");joue(1,"7D");ramasse();
+etape("On coupe avec un atout",["La dame d’atout bat le roi de pique. Comme tu as aussi le roi d’atout, tu dis <b>« belote »</b> : 20 points de plus à la fin.","Karim n’a ni pique ni atout : il jette ce qu’il veut."]);
+joue(0,"VH");joue(1,"9D");joue(2,"XH");joue(3,"7H");ramasse();
+etape("Tu fais tomber les atouts",["Le valet d’atout est imbattable. Josiane n’a qu’un atout, le 10 : elle doit le jouer, et il est pour ton équipe.","Gérard ne peut pas monter plus haut que le valet, il donne son petit 7. Ce pli rapporte 30 points."]);
+joue(0,"8D");joue(1,"AD");joue(2,"DD");joue(3,"9C");ramasse();
+etape("Son partenaire gagne ? On est libre",["Gérard n’a pas de carreau, mais il a des atouts. Il devrait couper…","Sauf que <b>son partenaire Karim gagne déjà le pli</b> avec l’as. Il peut donc garder ses atouts et jeter un 9 de trèfle."]);
+joue(1,"AC");joue(2,"VC");joue(3,"7C");joue(0,"RH","Rebelote !");ramasse();
+etape("Rebelote !",["Karim joue l’as de trèfle, et tu n’as pas de trèfle. Tu coupes avec le roi d’atout.","C’est la seconde carte de ta belote : tu dis <b>« rebelote »</b>. Les 20 points sont acquis, quoi qu’il arrive."]);
+joue(0,"VD");joue(1,"RD");joue(2,"9S");joue(3,"8C");ramasse();
+etape("Un pli pour eux",["Hors atout, le roi bat le valet : Karim gagne ce pli de 6 points.","Josiane n’a plus ni carreau ni atout, elle se défausse. Gérard est libre, puisque son partenaire gagne."]);
+joue(1,"RC");joue(2,"DC");joue(3,"8H");vue({actif:0});
+etape("Gérard coupe",["Il ne lui reste que des atouts : il pose le 8 de cœur. Tu n’as pas de trèfle non plus.","<b>Quelle carte joues-tu ?</b>"],{carte:"9H",long:"Non : sans trèfle, tu dois jouer un atout, et il t’en reste un.",non:()=>"Non : sans trèfle, tu dois jouer un atout, et il t’en reste un."});
+joue(0,"9H");ramasse();
+etape("On monte sur l’atout",["Quand un atout est posé, il faut en jouer un <b>plus fort</b> si on en a un. Ton 9 bat le 8.","Si tu n’en avais eu qu’un plus petit, il aurait fallu le jouer quand même."]);
+joue(0,"XD");joue(1,"XC");joue(2,"XS");joue(3,"AH");ramasse();
+etape("Le dix de der",["Gérard avait gardé l’as d’atout. Il emporte trois 10 d’un coup !","Le dernier pli rapporte en plus <b>10 points</b>, le « dix de der ». Total du pli : 51 points."]);
+
+chap="Comptage";
+vider();vue({compte:true,actif:null});
+etape("Chaque équipe compte ses cartes",["Ton équipe a 91 points. L’autre en a 61, plus les 10 du dernier pli : 71.","Vérification : 91 + 71 = <b>162</b>. Une donne fait toujours ce total."]);
+s.points[0]+=20;vue();
+etape("Contrat rempli",["Avec les 20 points de belote-rebelote, tu passes à 111. C’est plus que 71 : <b>tu as réussi</b>, et chaque équipe marque ses points."]);
+vue();etape("Et si tu avais fait moins qu’eux ?",["Tu serais <b>dedans</b> : 162 points pour eux, et seulement les 20 de la belote pour toi.","On redistribue ensuite, et la première équipe à 1000 points gagne la partie."]);
+const B={passer:"Jouer pour moi",joueurs:["Toi","Karim","Josiane","Gérard"],donneur:1,cartes,valeur,trier,etapes,plis,force};
+if(typeof module!=="undefined")module.exports=B;
+else document.querySelectorAll('[data-partie="belote"]').forEach(e=>e.partie=Partie(e,B));
+})();

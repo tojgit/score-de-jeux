@@ -1,0 +1,24 @@
+// Une manche de Skyjo contre Alice ; les totaux sont calculés sur les cartes posées
+(function(){const P=Plateau({fond:"bleu",nom:"Les cartes de Skyjo"});
+const F=v=>v<0?["#5a6fc0","#fff"]:v===0?["#8cc6e8"]:v<5?["#7fbf6a"]:v<9?["#e9cf4a"]:["#e0603c","#fff"],D="--x:0;background:#fff";
+const val={},c=(id,v,p={})=>{val[id]=v;const f=F(v);return P.add(id,"num",{f:f[0],c:f[1],n:String(v).replace("-","−"),dos:D},{v:0,x:232,y:236,s:.72,...p},"Une carte")};
+const V=[[3,1,0],[9,2,0],[0,3,-1],[7,10,6]],A=[[4,0,-1],[-1,8,2],[-2,1,2],[5,11,6]];const xy=(g,i,j)=>g?{x:238+i*32,y:52+j*42,s:.46}:{x:36+i*48,y:144+j*68,s:.74};
+c("p9",0,{x:240,y:236});c("p8",0,{x:238,y:236});
+A.forEach((l,i)=>l.forEach((v,j)=>c("a"+i+j,v)));V.forEach((l,i)=>l.forEach((v,j)=>c("v"+i+j,v)));c("d1",1,{x:240,y:236});c("p6",6,{x:240,y:236,z:0});c("p12",12,{x:240,y:236,z:0});c("d6",6,{o:0,x:286,y:80,s:.46});c("ap",0,{x:240,y:236,z:0});c("va",2,{o:0});
+P.add("n1","txt",0,{x:108,y:92,t:"Toi",c:"nom"});P.add("n2","txt",0,{x:286,y:16,t:"Alice",c:"nom"});P.add("t1","txt",0,{x:240,y:292,t:"Pioche",c:"petit"});P.add("t2","txt",0,{x:310,y:292,t:"Défausse",c:"petit"});
+const DEF={x:310,y:236,s:.72,v:1},def=id=>{P.dessus(id);P.m(id,DEF)};const tete=(a,b,m="")=>P.tete=[["Toi",a],m,["Alice",b]];
+P.chap="Départ";tete("","","Le moins de points gagne");V.forEach((l,i)=>l.forEach((v,j)=>{P.m("v"+i+j,xy(0,i,j));P.m("a"+i+j,xy(1,i,j))}));P.vue(700);def("d1");
+P.etape("Douze cartes cachées",["Chacun pose ses 12 cartes sans les regarder, en 4 colonnes de 3. Elles valent de −2 à 12.","Le but est d’avoir <b>le moins de points possible</b>. Tu joues contre Alice."]);
+P.m(["v10","v32","a00","a11"],{v:1});tete(15,12,"Cartes visibles");P.etape("Chacun en retourne deux",["Tu montres un 9 et un 6, soit 15. Alice montre un 4 et un 8, soit 12.","Le plus grand total commence : c’est toi."]);
+P.chap="À son tour";P.etape("Un 1 sur la défausse",["Une carte basse, visible par tous : tu la prends. Il faut l’échanger avec une de tes 12 cartes.","<b>Laquelle remplaces-tu ?</b>"],{choix:["v10","v32","v00"],bon:"v10",non:{v32:"C’est permis, mais le 9 te coûte plus cher que le 6.",v00:"C’est permis, mais c’est un pari : cette carte cachée est peut-être déjà basse. Le 9, lui, est sûr."}});
+P.dessus("d1");P.m("d1",xy(0,1,0));def("v10");tete(7,12,"Cartes visibles");P.etape("Le 9 s’en va",["La carte remplacée va toujours sur la défausse, face visible. Tu passes de 15 à 7 points visibles."]);
+P.dessus("p12");P.m("p12",{v:1,x:240,y:180});P.vue(1100);def("p12");P.vue(500);P.m("a21",{v:1});tete(7,13,"Cartes visibles");P.etape("Alice pioche un 12",["Quand on pioche, on peut garder la carte ou la jeter. Alice jette ce 12.","Dans ce cas, elle doit <b>retourner une de ses cartes cachées</b> : c’est un 1."]);
+P.dessus("p6");P.m("p6",{v:1,x:240,y:180});P.vue(1100);P.dessus("p6");P.m("p6",xy(0,3,1));def("v31");tete(13,13,"Cartes visibles");P.etape("Tu pioches un 6",["Tu le poses au-dessus de l’autre 6, dans la dernière colonne. La carte cachée dessous était un 10 : bon débarras !","Deux 6 dans la même colonne. Il en faudrait un troisième."]);
+P.chap="La colonne";P.dessus("ap");P.m("ap",{v:1,x:240,y:180});P.vue(700);P.m("ap",xy(1,3,2));def("a32");tete(13,13,"Cartes visibles");P.etape("Alice jette un 6 !",["Elle a pioché un 0 et l’a échangé contre une carte cachée, qui se trouve être un 6.","<b>À toi : que prends-tu ?</b>"],{choix:["a32","p9"],bon:"a32",non:{p9:"La pioche est un pari. Regarde ta dernière colonne : il y manque justement un 6."}});
+P.dessus("a32");P.m("a32",xy(0,3,0));def("v30");P.vue(1100);P.m(["a32","p6","v32"],{c:"or"});P.vue(900);P.m(["a32","p6","v32"],{x:310,y:236,s:.72,c:""});P.vue(500);P.m(["a32","p6"],{o:0});P.dessus("v32");tete(1,13,"Cartes visibles");
+P.etape("Trois 6 : la colonne disparaît",["Trois cartes identiques et visibles dans une colonne : elle part <b>entière</b> à la défausse. 18 points de moins !"]);
+P.chap="Le compte";const mv=["v00","v01","v02","d1","v11","v12","v20","v21","v22"];P.m(mv,{v:1});tete(9,"?","Fin de manche");P.etape("Tu retournes ta dernière carte",["Quelques tours plus tard, tout est visible chez toi : 9 points. Alice a encore droit à <b>un dernier tour</b>."]);
+P.m(["a30","a31","ap"],{o:0});P.dessus("va");const ma=["a00","a01","a02","a10","va","a12","a20","a21","a22"];P.m("a11",{o:0});P.m("va",{...xy(1,1,1),o:1});P.m(ma,{v:1});const som=l=>l.reduce((t,k)=>t+val[k],0);P.totaux=[som(mv),som(ma)];tete(9,P.totaux[1],"Fin de manche");
+P.etape("Alice n’a que "+P.totaux[1]+" points",["Celui qui termine doit avoir <b>strictement</b> le plus petit total. Ce n’est pas le cas."]);
+tete(18,P.totaux[1],"Score");P.add("x2","txt",0,{x:108,y:212,t:"9 × 2 = 18",c:"bulle",z:900});P.etape("Tes points sont doublés",["Tu marques 18, et Alice "+P.totaux[1]+". Regarde bien le jeu des autres avant de terminer !","On additionne les manches. Dès qu’un joueur atteint 100, le plus petit total gagne."]);
+Jouer("skyjo",P)})();
