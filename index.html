@@ -742,7 +742,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.12';
+const APP_VERSION='3.12.1';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -931,7 +931,7 @@ const REGLES={
   cornhole:["Lance tes sacs vers la planche, à tour de rôle.","Sac dans le trou : 3 points. Sac sur la planche : 1 point.","À chaque manche, seule l’équipe qui a le plus marque la différence.","Partie en 21 points."]
 };
 // Règles détaillées dans le Carnet : [adresse, date de publication]. Le lien n'apparaît qu'une fois l'article en ligne.
-const ARTICLES_JEUX={tarot:['regles-tarot','2026-12-14'],belote:['compter-points-belote','2027-01-11'],skyjo:['regles-skyjo','2027-01-18'],yams:['regles-yams','2027-02-08'],coinche:['regles-coinche','2027-02-15'],uno:['regles-uno','2027-03-01'],rami:['regles-rami','2027-03-15'],sixqp:['regles-6-qui-prend','2027-03-29'],molkky:['regles-molkky','2027-04-05']};
+const ARTICLES_JEUX={tarot:['regles-tarot','2026-12-14'],belote:['regles-belote','2027-01-11'],skyjo:['regles-skyjo','2027-01-18'],yams:['regles-yams','2027-02-08'],coinche:['regles-coinche','2027-02-15'],uno:['regles-uno','2027-01-25'],rami:['regles-rami','2027-02-01'],sixqp:['regles-6-qui-prend','2027-03-29'],molkky:['regles-molkky','2027-04-05']};
 // Publication vers 6 h du matin : on attend midi pour ne jamais ouvrir une page absente
 const articleJeu=k=>{const a=ARTICLES_JEUX[k];return a&&Date.now()>=new Date(a[1]+'T12:00:00').getTime()?`https://tiroirdeshabitudes.com/carnet/${a[0]}/`:null};
 function reglesHtml(k){const r=REGLES[k]||[];return `<ul class="regles">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
