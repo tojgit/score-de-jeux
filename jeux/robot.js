@@ -1,4 +1,4 @@
-/* Le robot des échecs et des dames. Il tourne à part (Worker) pour ne jamais figer l'écran ; sans Worker, choisirCoup() est appelé directement. */
+/* Le robot de la salle de jeux : échecs, dames, quatre à la suite, petits carrés. Il tourne à part (Worker) pour ne jamais figer l'écran ; sans Worker, choisirCoup() est appelé directement. */
 if(typeof importScripts==='function'&&typeof ECHECS==='undefined'){importScripts('regles-plateau.js');onmessage=e=>postMessage(choisirCoup(e.data.jeu,e.data.histo,e.data.niveau))}
 /* prof : coups calculés d'avance ; flou : hésitation, en centièmes de pion, qui le laisse choisir un coup moins bon ; ms : temps de réflexion au plus */
 const NIVEAUX=[{nom:'Débutant',prof:1,flou:260,ms:400},{nom:'Facile',prof:2,flou:90,ms:600},{nom:'Moyen',prof:3,flou:25,ms:900},{nom:'Fort',prof:20,flou:0,ms:1500}];
@@ -64,7 +64,33 @@ const choisirCoup=(()=>{
   const va=(s,prof,a,z,pli)=>{if(M.urgent&&(++noeuds&127)===0&&Date.now()>limite)throw STOP;if(s.demi>=50)return 0;const L=DAMES.coups(s);if(!L.length)return -100000+pli;if(prof<=0&&!L[0].pris.length)return valeurDames(s);
    let m0=-1e9;for(const m of L){const x=-va(DAMES.jouer(s,m),prof-1,-z,-a,pli+1);if(x>m0)m0=x;if(x>a)a=x;if(a>=z)break}return m0};
   M.chercher=(prof,a,z,pli)=>va(s,prof,a,z,pli);return M}
+ /* Quatre à la suite : {g:42 cases (-1 vide, 0 ou 1), t:camp}. Rend une colonne. */
+ const LIGNES4=[];for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const [y,x] of [[0,1],[1,0],[1,1],[1,-1]])if(r+3*y<6&&c+3*x<7&&c+3*x>=0)LIGNES4.push([0,1,2,3].map(k=>(r+k*y)*7+c+k*x));
+ const PAR_CASE=Array.from({length:42},(_,i)=>LIGNES4.filter(l=>l.includes(i)));
+ function quatre({g:g0,t},niveau){const g=[...g0],N=[{p:1,f:70},{p:3,f:18},{p:5,f:6},{p:42,f:0}][niveau],limite=Date.now()+1200,ORDRE=[3,2,4,1,5,0,6],libre=c=>{for(let r=5;r>=0;r--)if(g[r*7+c]<0)return r*7+c;return -1};let noeuds=0,urgent=false;
+  const gagne=(i,t)=>PAR_CASE[i].some(l=>l.every(j=>g[j]===t));
+  const valeur=t=>{let v=0;for(const l of LIGNES4){let a=0,b=0;for(const j of l){if(g[j]===t)a++;else if(g[j]>=0)b++}if(a&&!b)v+=a*a*a;else if(b&&!a)v-=b*b*b}return v};
+  const va=(prof,a,z,t,pli)=>{if(urgent&&(++noeuds&255)===0&&Date.now()>limite)throw STOP;let vus=0,m0=-1e9;if(prof<=0)return valeur(t);
+   for(const c of ORDRE){const i=libre(c);if(i<0)continue;vus++;g[i]=t;const x=gagne(i,t)?1e5-pli:-va(prof-1,-z,-a,1-t,pli+1);g[i]=-1;if(x>m0)m0=x;if(x>a)a=x;if(a>=z)break}return vus?m0:0};
+  let R=ORDRE.filter(c=>libre(c)>=0).map(c=>({c,v:0,h:Math.random()*N.f})),choix=R[0].c;const places=g0.filter(x=>x<0).length;
+  try{for(let p=1;p<=Math.min(N.p,places);p++){let mieux=-1e9;for(const r of R){const i=libre(r.c);g[i]=t;r.v=gagne(i,t)?1e5:-va(p-1,-1e9,-(mieux-N.f-1),1-t,1);g[i]=-1;if(r.v>mieux)mieux=r.v}
+    R=R.map(r=>[r,r.v+r.h]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);choix=R[0].c;if(Math.abs(mieux)>9e4&&(mieux>0||p>=N.p))break;urgent=true}}catch(e){if(e!==STOP)throw e}
+  return choix}
+ /* Les petits carrés : {cotes:les 4 traits de chaque carré, restent:traits libres}. Rend un trait. */
+ function carres({cotes,restent},niveau){const au=l=>l[Math.random()*l.length|0],libres=new Set(restent),par={};restent.forEach(e=>par[e]=cotes.filter(c=>c.includes(e)));
+  const manque=c=>c.filter(e=>libres.has(e)).length,ferme=restent.filter(e=>par[e].some(c=>manque(c)===1)),sur=restent.filter(e=>par[e].every(c=>manque(c)>2));
+  if(niveau===0)return ferme.length&&Math.random()<.6?au(ferme):au(restent);if(niveau===1)return au(ferme.length?ferme:Math.random()<.5&&sur.length?sur:restent);
+  // fin de partie calculée jusqu'au bout : masque des traits libres, valeur = carrés d'avance à venir pour celui qui joue
+  if(niveau===3&&restent.length<=20){const n=restent.length,rang={};restent.forEach((e,i)=>rang[e]=i);const M=restent.map(e=>par[e].map(c=>c.reduce((m,x)=>x in rang?m|1<<rang[x]:m,0))),vu=new Int8Array(1<<n).fill(-100);
+   const apres=(m,i)=>{let k=0;for(const c of M[i])if((c&m)===1<<i)k++;const v=va(m^1<<i);return k?k+v:-v};
+   const va=m=>{if(!m)return 0;if(vu[m]>-100)return vu[m];let x=-99;for(let i=0;i<n;i++)if(m&1<<i){const v=apres(m,i);if(v>x)x=v}return vu[m]=x};
+   let x=-99,bons=[];for(let i=0;i<n;i++){const v=apres(2**n-1,i);if(v>x){x=v;bons=[]}if(v===x)bons.push(restent[i])}return au(bons)}
+  if(ferme.length)return au(ferme);if(sur.length)return au(sur);
+  // plus de trait sans risque : donner le plus petit groupe
+  const donne=e=>{const L=new Set(libres);L.delete(e);let k=0,encore=true;while(encore){encore=false;for(const c of cotes){const f=c.filter(x=>L.has(x));if(f.length===1){L.delete(f[0]);k++;encore=true}}}return k};
+  const D=restent.map(e=>[e,donne(e)]),min=Math.min(...D.map(d=>d[1]));return au(D.filter(d=>d[1]===min))[0]}
  const choisir=function(jeu,histo,niveau){
+  if(jeu==='quatre')return quatre(histo,niveau);if(jeu==='carres')return carres(histo,niveau);
   const ech=jeu==='echecs',J=ech?ECHECS:DAMES,N={...NIVEAUX[niveau]},s0=histo[histo.length-1],limite=Date.now()+N.ms;if(histo.length<9)N.flou=Math.max(N.flou,30); // des débuts de partie variés
   const M=ech?moteurEchecs(limite):moteurDames(limite);
   const memes=s=>histo.some(x=>x.t===s.t&&x.b.every((p,i)=>p===s.b[i]));
