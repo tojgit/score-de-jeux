@@ -6,7 +6,7 @@ const VOIX = 'scores-voix-2'; // voix enregistrées : gardées d'une version à 
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './confidentialite.html', './vendor/supabase.js',
   './fonts/caveat-latin.woff2', './fonts/fraunces-latin.woff2', './fonts/nunito-latin.woff2',
-  './jeux/regles-plateau.js', './jeux/plateau.js', './regles/partie.css', './regles/etapes.js', './regles/partie.js', './regles/tarot.js', './regles/belote.js', './regles/coinche.js', './regles/skyjo.js',
+  './jeux/regles-plateau.js', './jeux/robot.js', './jeux/lecons.js', './jeux/plateau.js', './regles/partie.css', './regles/etapes.js', './regles/partie.js', './regles/tarot.js', './regles/belote.js', './regles/coinche.js', './regles/skyjo.js',
   './regles/yams.js', './regles/uno.js', './regles/rami.js', './regles/6-qui-prend.js', './regles/molkky.js'];
 
 // Installation : on prépare le cache sans prendre le contrôle tout de suite.

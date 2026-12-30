@@ -9,8 +9,10 @@ const compter = (page, jeu, fen, n) =>
       f = (s, n) => (n ? J.coups(s).reduce((a, m) => a + f(J.jouer(s, m), n - 1), 0) : 1);
     return f(fen ? J.lire(fen) : J.debut(), n);
   }, [jeu, fen, n]);
-const ouvrir = (page, nom, garde) =>
-  page.evaluate(([nom, garde]) => { if (garde) localStorage.setItem('scores-' + nom, garde); launch(nom === 'echecs' ? jeuEchecs : jeuDames); }, [nom, garde]);
+const ouvrir = async (page, nom) => {
+  await page.evaluate(nom => launch(nom === 'echecs' ? jeuEchecs : jeuDames), nom);
+  if (await page.locator('.avant-plateau').count()) await page.getByRole('button', { name: 'C’est parti' }).click();
+};
 const E = c => (8 - c[1]) * 8 + c.charCodeAt(0) - 97;
 const toucher = async (page, ...cases) => { for (const i of cases) await page.click(`.cases [data-i="${i}"]`); };
 const jouer = async (page, ...coups) => { for (const c of coups) await toucher(page, E(c.slice(0, 2)), E(c.slice(2))); };
@@ -55,6 +57,7 @@ test('échecs : on ouvre depuis la salle, un mat termine la partie, puis revanch
 
   await page.click('[data-porte=salle]');
   await page.locator('.acard', { hasText: 'Échecs' }).click();
+  await page.getByRole('button', { name: 'C’est parti' }).click();
   await toucher(page, E('b1'));
   await expect(page.locator('.cases .va')).toHaveCount(2);
   await toucher(page, E('b1'));
@@ -140,3 +143,61 @@ for (const nom of ['echecs', 'dames'])
       await expect.poll(() => garde(page, 'scores-' + nom)).not.toBe(avant);
     }
   });
+
+test('robot : il répond, le conseil montre un coup, annuler reprend le sien aussi, la partie est gardée', async ({ page }) => {
+  await page.evaluate(() => launch(jeuEchecs));
+  await page.click('[data-m=robot]');
+  await page.click('[data-c="1"]');
+  await page.getByRole('button', { name: 'C’est parti' }).click();
+  const dit = page.locator('.head span'), nb = async () => ((await garde(page, 'scores-echecs')) || '').split(' ').filter(Boolean).length;
+  await expect(dit).toHaveText('À vous de jouer');
+  expect(await nb()).toBe(1);
+  await expect(page.locator('[data-o=annuler]')).toBeDisabled();
+  // les Noirs sont en bas quand on les joue
+  expect((await page.locator(`.cases [data-i="${E('e8')}"]`).boundingBox()).y).toBeGreaterThan((await page.locator(`.cases [data-i="${E('e1')}"]`).boundingBox()).y);
+  await page.click('[data-o=conseil]');
+  await expect(page.locator('.cases .montre')).toHaveCount(2, { timeout: 6000 });
+  await jouer(page, 'a7a6');
+  await expect.poll(nb).toBe(3);
+  await page.click('[data-o=annuler]');
+  expect(await nb()).toBe(1);
+  await page.click('.quit');
+  await page.evaluate(() => launch(jeuEchecs));
+  await expect(dit).toHaveText('Partie reprise. À vous de jouer');
+});
+test('robot : il voit le mat en un, prend une dame offerte, et joue sans Worker', async ({ page }) => {
+  const r = await page.evaluate(() => { const c = (f, n) => choisirCoup('echecs', [ECHECS.lire(f)], n); return [c('6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0', 3), c('4k3/8/8/3q4/4P3/8/5PPP/6K1 w - - 0', 2)].map(m => m.a); });
+  expect(r).toEqual([E('d8'), E('d5')]);
+  await page.evaluate(() => { window.Worker = undefined; launch(t => plateau(t, DAMES, { type: 'robot', niveau: 0, camp: 0 })); });
+  await toucher(page, 63, 54);
+  await expect.poll(async () => ((await garde(page, 'scores-dames')) || '').split(' ').length).toBe(2);
+});
+for (const jeu of ['echecs', 'dames'])
+  test(`${jeu} : chaque leçon se joue jusqu'au bout`, async ({ page }) => {
+    test.setTimeout(90000);
+    const n = await page.evaluate(jeu => LECONS[jeu].length, jeu);
+    await page.evaluate(jeu => launch(t => plateau(t, jeu === 'dames' ? DAMES : ECHECS, { type: 'lecon', n: 0 })), jeu);
+    for (let l = 0; l < n; l++) {
+      const etapes = await page.evaluate(([jeu, l]) => LECONS[jeu][l].etapes, [jeu, l]);
+      for (const [k, e] of etapes.entries()) {
+        await expect(page.locator('.lecon p')).toHaveText(e.dit);
+        await page.getByRole('button', { name: 'Montrer le coup' }).click();
+        await expect(page.locator('.lecon p')).toHaveText(e.aide);
+        const cases = await page.locator('.cases .montre').evaluateAll(x => x.map(b => +b.dataset.i));
+        const premier = [].concat(e.coup)[0], de = jeu === 'dames' ? +premier.split('-')[0] : E(premier.slice(0, 2));
+        await toucher(page, de, cases.find(i => i !== de));
+        if (premier === 'e7e8') await page.click('.promo [data-k=q]');
+        const fin = k === etapes.length - 1;
+        if (e.bien) await page.getByRole('button', { name: fin ? (l === n - 1 ? 'Jouer contre le robot' : 'Leçon suivante') : 'Continuer' }).click();
+      }
+    }
+    await expect(page.locator('.avant-plateau [data-m=robot]')).toHaveAttribute('aria-pressed', 'true');
+    expect((await garde(page, 'scores-lecons')).split(' ')).toHaveLength(n);
+  });
+test('leçon : un autre coup est refusé et la pièce revient', async ({ page }) => {
+  await page.evaluate(() => launch(t => plateau(t, ECHECS, { type: 'lecon', n: 2 })));
+  await jouer(page, 'e4g5');
+  await expect(page.locator('.lecon p')).toContainText('Pas celui-ci');
+  await jouer(page, 'e4d6');
+  await expect(page.locator('.lecon p')).toContainText('Échec !');
+});
