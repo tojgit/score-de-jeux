@@ -758,7 +758,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.13.1';
+const APP_VERSION='3.14';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -1997,20 +1997,34 @@ function connexionFaite(){
   render();toast('Connecté : '+(sbUser.email||''));
   chargerCompte().catch(()=>{});
 }
+// Rappel du compte : une semaine après le premier « Plus tard », puis deux, puis une fois par mois. Dès qu'une partie est
+// enregistrée, il prévient qu'elle n'est que sur cet appareil ; avant, c'est une simple invitation.
+const RAPPEL_JOURS=[7,14,30],RAPPEL_CLE='scores-welcome-reporte',RAPPEL_NB='scores-welcome-nb';
+const partiesIci=()=>DB.matches.filter(m=>!m.ext).length;
+function rappelReporte(){
+  try{const t=+localStorage.getItem(RAPPEL_CLE),n=+localStorage.getItem(RAPPEL_NB)||1;
+    return !!t&&Date.now()-t<RAPPEL_JOURS[Math.min(n,RAPPEL_JOURS.length)-1]*864e5;}catch(e){return false;}
+}
+function reporterRappel(){
+  reporter(RAPPEL_CLE);
+  if(partiesIci())try{localStorage.setItem(RAPPEL_NB,String((+localStorage.getItem(RAPPEL_NB)||0)+1));}catch(e){}
+}
 function showWelcome(){
   if(DEMANDE_INSTALL)return;
-  if(sbUser||reporte('scores-welcome-reporte')||document.querySelector('.overlay'))return;
-  const f=ouvrirFond(`<h2>Garde tes parties sur tous tes appareils</h2>
-    <ul class="muted small" style="margin:0;padding-left:18px"><li>Tes joueurs et l’historique des parties</li><li>Les parties jouées avec tes amis, chez chacun</li></ul>
+  // Sans réseau, on ne peut ni créer un compte ni savoir s'il y en a un ; et on ne coupe pas une partie en cours
+  if(sbUser||!navigator.onLine||UI.screen||rappelReporte()||document.querySelector('.overlay'))return;
+  const n=partiesIci();
+  const f=ouvrirFond(`<h2>${n?'Tes parties ne sont que sur cet appareil':'Garde tes parties sur tous tes appareils'}</h2>
+    ${n?`<p>Si tu le perds, si tu en changes ou si tu effaces les données du navigateur, tu risques de perdre <b>${n>1?`tes ${n} parties`:'ta partie'}</b>. Avec un compte, tes joueurs et tes parties sont gardés en ligne.</p>`:'<ul class="muted small" style="margin:0;padding-left:18px"><li>Tes joueurs et l’historique des parties</li><li>Les parties jouées avec tes amis, chez chacun</li></ul>'}
     <p class="muted small">Connexion par e-mail, sans mot de passe. Gratuit, et l’appli marche aussi sans compte.</p>
     <label class="f">Ton nom de joueur<input type="text" id="w-nom" maxlength="20" autocomplete="nickname" placeholder="Ton prénom ou pseudo"></label>
     <label class="f">Adresse e-mail<input type="email" id="w-mail" autocomplete="email" placeholder="toi@exemple.fr"></label>
     <button class="btn green block" data-w="go">Recevoir mon code</button>
     <p class="muted small" id="w-note"></p>
-    <button class="btn block" data-w="later">Plus tard</button>`,'Connexion','welcome',()=>reporter('scores-welcome-reporte'));
+    <button class="btn block" data-w="later">Plus tard</button>`,'Connexion','welcome',reporterRappel);
   f.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-w]');if(!b)return;
-    if(b.dataset.w==='later'){reporter('scores-welcome-reporte');fermerFond(f);return;}
+    if(b.dataset.w==='later'){reporterRappel();fermerFond(f);return;}
     const note=f.querySelector('#w-note'),m=(f.querySelector('#w-mail').value||'').trim(),nom=validName(f.querySelector('#w-nom').value);
     if(!nom){note.textContent='Entre ton nom de joueur';return;}
     if(!/^\S+@\S+\.\S+$/.test(m)){note.textContent='Entre une adresse e-mail valable';return;}
@@ -2119,12 +2133,13 @@ async function initAccount(){
     const c=await getSB();
     const q=new URLSearchParams(location.search),th=q.get('token_hash'),ty=q.get('type');
     if(th&&ty){await c.auth.verifyOtp({token_hash:th,type:ty});history.replaceState(null,'',location.pathname);}
-    const {data}=await c.auth.getSession();
+    const {data,error}=await c.auth.getSession();
     sbUser=data.session?data.session.user:null;
     if(sbUser)oublierCode();
     c.auth.onAuthStateChange((ev,sess)=>{const avant=sbUser;sbUser=sess?sess.user:null;if(!!avant!==!!sbUser){render();if(sbUser){syncNow(false);if(codeAttendu())connexionFaite();}}});
     render();
-    if(!sbUser){setTimeout(codeAttendu()?fenetreCode:showWelcome,2400);return;}
+    // Une erreur ici : il y a un compte, mais il ne répond pas. Ce n'est pas le moment de dire qu'il n'y en a pas
+    if(!sbUser){if(codeAttendu())setTimeout(fenetreCode,2400);else if(!error)setTimeout(showWelcome,2400);return;}
     await chargerCompte();
   }catch(e){/* hors ligne : l'appli reste utilisable sans compte */}
 }
