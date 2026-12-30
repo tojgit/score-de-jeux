@@ -288,7 +288,6 @@ table.t tfoot td{font:600 1.15rem/1.2 var(--f-display);border-bottom:0}
 .road{flex:1;position:relative;height:100%;margin-right:14px}
 .road::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dotted rgba(243,236,220,.4)}
 .pawn{position:absolute;top:50%;width:26px;height:32px;transform:translate(-50%,-55%);transition:left .9s cubic-bezier(.3,1.4,.4,1);filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
-.lane.lead .pawn{transform:translate(-50%,-55%) scale(1.22)}
 .goal{display:flex;justify-content:space-between;font-size:11px;opacity:.75;padding:2px 0 0 66px}
 .ledger{margin-top:14px;background:var(--sheet);border-radius:6px 16px 16px 6px;border-left:14px solid var(--red);box-shadow:0 10px 24px var(--shadow);padding:6px 12px 10px;position:relative}
 .ledger table{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -758,7 +757,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.14';
+const APP_VERSION='3.14.1';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
