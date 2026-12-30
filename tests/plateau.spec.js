@@ -165,6 +165,14 @@ test('robot : il répond, le conseil montre un coup, annuler reprend le sien aus
   await page.evaluate(() => launch(jeuEchecs));
   await expect(dit).toHaveText('Partie reprise. À vous de jouer');
 });
+test('robot : son moteur rapide suit les mêmes règles que le jeu', async ({ page }) => {
+  // le moteur ne promeut qu'en dame : on retire les autres promotions du compte de référence
+  const r = await page.evaluate(() => {
+    const f = (s, n) => (n ? ECHECS.coups(s).filter(m => !m.promo || m.promo === 'q').reduce((a, m) => a + f(ECHECS.jouer(s, m), n - 1), 0) : 1);
+    return ['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0', '8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0', 'r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0'].map(x => [choisirCoup.compter(ECHECS.lire(x), 3), f(ECHECS.lire(x), 3)]);
+  });
+  for (const [robot, jeu] of r) expect(robot).toBe(jeu);
+});
 test('robot : il voit le mat en un, prend une dame offerte, et joue sans Worker', async ({ page }) => {
   const r = await page.evaluate(() => { const c = (f, n) => choisirCoup('echecs', [ECHECS.lire(f)], n); return [c('6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0', 3), c('4k3/8/8/3q4/4P3/8/5PPP/6K1 w - - 0', 2)].map(m => m.a); });
   expect(r).toEqual([E('d8'), E('d5')]);
