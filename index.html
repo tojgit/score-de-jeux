@@ -758,7 +758,7 @@ const YAMS_HAUT=['1','2','3','4','5','6'];
 
 /* ---------- Données ---------- */
 const KEY='scores.v1';
-const APP_VERSION='3.13';
+const APP_VERSION='3.13.1';
 let DB={players:[],matches:[],current:null,lastSel:[],settings:{sync:{last:0}},deleted:{}};
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)DB=Object.assign(DB,d);}catch(e){}
@@ -2171,7 +2171,7 @@ async function accSignOut(){
 function supprimerCompte(){
   if(!sbUser)return;
   const f=ouvrirFond(`<h2>Supprimer mon compte</h2>
-    <p style="margin:0">Ton compte <b>${esc(sbUser.email||'')}</b> sert à toutes les applis du Tiroir des Habitudes. Le supprimer efface aussi ce que <b>Séances poids du corps et Fléchettes</b> ont enregistré en ligne.</p>
+    <p style="margin:0">Ton compte <b>${esc(sbUser.email||'')}</b> sert à toutes les applis du Tiroir des Habitudes. Le supprimer efface aussi ce que <b>Pompes et compagnie et Fléchettes</b> ont enregistré en ligne.</p>
     <p class="muted small" style="margin:0">Tes amis ne verront plus ton profil. Les parties gardées sur cet appareil restent ici. C’est définitif.</p>
     <p class="small" id="s-note" role="alert" style="margin:0"></p>
     <button class="btn block danger" data-s="oui">Supprimer définitivement</button>

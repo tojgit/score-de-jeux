@@ -181,7 +181,7 @@ test('supprimer son compte prévient pour les autres applis et garde les parties
   await page.reload();
   await page.click('[data-act=compte]');
   await page.click('[data-act=acc-suppr]');
-  await expect(page.locator('.sheet')).toContainText('Séances poids du corps et Fléchettes');
+  await expect(page.locator('.sheet')).toContainText('Pompes et compagnie et Fléchettes');
   await page.click('[data-s=oui]');
   await expect(page.locator('#acc-mail')).toBeVisible();
   const [supprime, joueurs] = await page.evaluate(() => [JSON.parse(localStorage.getItem('faux-sb')).supprime, DB.players.length]);
