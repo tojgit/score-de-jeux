@@ -1,12 +1,12 @@
 // Service worker : l'appli fonctionne hors ligne après la première visite.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous (scores-v2, v3...),
 // sinon les téléphones gardent l'ancienne version en cache.
-const CACHE = 'scores-v37';
+const CACHE = 'scores-v38';
 const VOIX = 'scores-voix-2'; // voix enregistrées : gardées d'une version à l'autre (changer si un fichier change)
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './confidentialite.html', './vendor/supabase.js',
   './fonts/caveat-latin.woff2', './fonts/fraunces-latin.woff2', './fonts/nunito-latin.woff2',
-  './regles/partie.css', './regles/etapes.js', './regles/partie.js', './regles/tarot.js', './regles/belote.js', './regles/coinche.js', './regles/skyjo.js',
+  './jeux/regles-plateau.js', './jeux/robot.js', './jeux/lecons.js', './jeux/plateau.js', './regles/partie.css', './regles/etapes.js', './regles/partie.js', './regles/tarot.js', './regles/belote.js', './regles/coinche.js', './regles/skyjo.js',
   './regles/yams.js', './regles/uno.js', './regles/rami.js', './regles/6-qui-prend.js', './regles/molkky.js'];
 
 // Installation : on prépare le cache sans prendre le contrôle tout de suite.
