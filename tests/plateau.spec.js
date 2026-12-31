@@ -209,3 +209,24 @@ test('leçon : un autre coup est refusé et la pièce revient', async ({ page })
   await jouer(page, 'e4d6');
   await expect(page.locator('.lecon p')).toContainText('Échec !');
 });
+for (const [fn, jeu, coup] of [['four', 'Quatre à la suite', '.p4 button'], ['boxes', 'Les petits carrés', '.dots .e:not(.f)']])
+  test(`${jeu} : une partie contre le robot va jusqu'au bout, et à deux aussi`, async ({ page }) => {
+    await page.evaluate(fn => launch(window[fn]), fn);
+    await page.click('[data-m=robot]');
+    await page.click('[data-c="1"]');
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    const dit = page.locator('.head span'), poses = () => page.locator('#arena .f:not(.q)').count();
+    await expect(page.locator('.score2')).toContainText('Le robot');
+    await expect(dit).toHaveText('À vous de jouer');
+    expect(await poses()).toBe(1);
+    const joue = () => page.evaluate(coup => { if (/À vous|rejouez/.test(document.querySelector('.head span').textContent)) { const l = [...document.querySelectorAll(coup)]; l[(Math.random() * l.length) | 0].click(); } return !!document.querySelector('.end'); }, coup);
+    await expect.poll(joue, { timeout: 28000, intervals: [100] }).toBe(true);
+    await expect(page.locator('.end')).toContainText(/Vous gagnez|Le robot gagne|Match nul/);
+    await page.evaluate(() => document.querySelector('.end .go').click());
+    await expect(page.locator('.score2')).toContainText('Le robot');
+    await page.evaluate(fn => launch(window[fn]), fn);
+    await page.click('[data-m=duo]');
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    await page.locator(coup).first().click();
+    await expect(dit).toHaveText('Au tour de Bleu');
+  });
